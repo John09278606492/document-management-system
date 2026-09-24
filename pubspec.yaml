@@ -1,0 +1,60 @@
+name: document_management_system
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  printing: ^5.12.0
+  pdf: ^3.10.8
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.3.4
+  provider: ^6.1.5+1
+  cupertino_icons: ^1.0.8
+  image_picker: ^1.2.1
+  file_selector: ^1.1.0
+  intl: ^0.18.1
+  path_provider: ^2.1.1
+  permission_handler: ^11.0.1
+  file_picker: ^8.0.0
+  url_launcher: ^6.2.5
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.2.3
+  google_mlkit_text_recognition: ^0.13.1
+  image_cropper: ^9.1.0
+  sqflite: ^2.3.2
+  shared_preferences: ^2.2.2
+  connectivity_plus: ^6.0.3
+  path: ^1.9.0
+  open_file: ^3.5.10
+  # Used directly by scanner_screen.dart ("import 'package:image/image.dart'
+  # as img") for PDF-page image processing. It was only ever resolving
+  # transitively through image_cropper — `flutter analyze` flags that as
+  # depend_on_referenced_packages, since a transitive dependency can be
+  # dropped or version-bumped by an unrelated package update and silently
+  # break this file. Declaring it directly pins it to what's actually used.
+  image: ^4.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # Moved out of `dependencies:` — this only generates app icon image
+  # files at build time (flutter pub run flutter_launcher_icons); the
+  # running app itself never calls into it, so it doesn't belong in the
+  # release build.
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/bisu_entrance.webp
+    - assets/images/bisu_logo.webp
+    - assets/images/bisubal.jpg
+    - assets/images/logos/ccis.jpg
+    - assets/images/logos/ctas.jpg
+    - assets/images/logos/ccj.jpg
