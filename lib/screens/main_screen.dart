@@ -7,6 +7,7 @@ import 'scanner_screen.dart';
 import 'dashboard_screen.dart';
 import 'retention_screen.dart';
 import 'staff_documents_screen.dart';
+import 'admin_documents_hub_screen.dart';
 import 'qr_scanner_screen.dart';
 import 'manage_users_screen.dart';
 import 'categories_screen.dart';
@@ -262,7 +263,11 @@ class _MainScreenState extends State<MainScreen> {
     } else if (userRole == 'admin') {
       return [
         _buildAdminHome(),
-        StaffDocumentsScreen(
+        // Was StaffDocumentsScreen (own uploads only) — now a folder
+        // hub: one folder per Staff member in this office, plus "My
+        // Documents" for the Admin's own uploads. See
+        // admin_documents_hub_screen.dart.
+        AdminDocumentsHubScreen(
             onBack: () => setState(() => _currentIndex = 0),
             isActive: _currentIndex == 1),
         UploadScreen(onBack: () => setState(() => _currentIndex = 0)),
