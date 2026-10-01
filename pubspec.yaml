@@ -38,6 +38,15 @@ dependencies:
   # dropped or version-bumped by an unrelated package update and silently
   # break this file. Declaring it directly pins it to what's actually used.
   image: ^4.8.0
+  # Used directly by scanner_screen.dart to auto-fill a DCO-registered
+  # .docx template with the scanned text (a .docx is a zip of XML files —
+  # archive unzips/rezips it, xml edits word/document.xml). Both were
+  # already resolving transitively (through printing/pdf and friends);
+  # declared directly for the same depend_on_referenced_packages reason
+  # as `image` above, pinned to the versions already in pubspec.lock so
+  # this doesn't force a re-resolve.
+  archive: ^4.0.9
+  xml: ^6.6.1
 
 dev_dependencies:
   flutter_test:

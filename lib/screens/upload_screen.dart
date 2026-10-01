@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:printing/printing.dart';
 import 'local_database.dart';
 import 'sync_service.dart';
 import 'activity_logger.dart';
 import 'classification_rules.dart';
 import 'document_code.dart';
 import 'department_logos.dart';
+import 'office_clusters.dart';
 
 class UploadScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -101,7 +104,7 @@ class _UploadScreenState extends State<UploadScreen> {
       (c) => c['id'] == _myOfficeCategoryId,
       orElse: () => const {},
     );
-    return match['name'] as String?;
+    return OfficeClusters.displayName(match['name'] as String?);
   }
 
   @override
@@ -225,7 +228,18 @@ class _UploadScreenState extends State<UploadScreen> {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'txt'],
+        allowedExtensions: [
+          'pdf',
+          'doc',
+          'docx',
+          'xls',
+          'xlsx',
+          'csv',
+          'jpg',
+          'jpeg',
+          'png',
+          'txt'
+        ],
         // A revision replaces one specific document, so only one file
         // is ever accepted — never a batch — when this upload is
         // wired to an existing document via widget.revisionRootId.
@@ -316,6 +330,14 @@ class _UploadScreenState extends State<UploadScreen> {
     });
 
     int successCount = 0;
+    // Test Case 9: when classification finds no matching office (see the
+    // guards added to _uploadOneOnline/_uploadOneOffline above), that
+    // file must stay right where the uploader can fix it — not vanish
+    // along with the rest of the form. These track which slots failed
+    // and why, so the form can keep just those files selected and tell
+    // the uploader specifically what to do next.
+    final failedIndexes = <int>[];
+    final failureMessages = <String>[];
 
     for (int i = 0; i < total; i++) {
       try {
@@ -327,6 +349,8 @@ class _UploadScreenState extends State<UploadScreen> {
         successCount++;
       } catch (e) {
         debugPrint('Upload failed for ${_selectedFiles[i].name}: $e');
+        failedIndexes.add(i);
+        failureMessages.add(e.toString().replaceFirst('Exception: ', ''));
       }
       if (mounted) setState(() => _uploadedCount = i + 1);
     }
@@ -336,21 +360,111 @@ class _UploadScreenState extends State<UploadScreen> {
       if (mounted) setState(() => _pendingCount = pending);
     }
 
-    _resetForm();
+    if (failedIndexes.isEmpty) {
+      _resetForm();
+    } else if (mounted) {
+      // Keep only the failed files/names selected, drop the rest (they
+      // already made it in), and land back on the Category step so the
+      // uploader can immediately pick an office for what's left.
+      setState(() {
+        final keptFiles = <PlatformFile>[];
+        final keptControllers = <TextEditingController>[];
+        for (int i = 0; i < total; i++) {
+          if (failedIndexes.contains(i)) {
+            keptFiles.add(_selectedFiles[i]);
+            keptControllers.add(_nameControllers[i]);
+          } else {
+            _nameControllers[i].dispose();
+          }
+        }
+        _selectedFiles = keptFiles;
+        _nameControllers = keptControllers;
+        _isUploading = false;
+        _uploadedCount = 0;
+        _currentStep = 2;
+      });
+    }
 
     final noun = isTemplateMode ? 'template' : 'document';
-    if (online) {
+    if (failedIndexes.isEmpty) {
       _showSnack(
-        successCount == total
+        online
             ? '$successCount $noun(s) uploaded successfully!'
-            : '$successCount of $total $noun(s) uploaded — some failed.',
-        successCount == total ? Colors.green : Colors.orange,
+            : '$successCount $noun(s) saved offline — will upload when internet is available.',
+        online ? Colors.green : Colors.orange,
       );
     } else {
+      final reason = failureMessages.first;
       _showSnack(
-        '$successCount $noun(s) saved offline — will upload when internet is available.',
+        successCount == 0
+            ? reason
+            : '$successCount of $total $noun(s) ${online ? 'uploaded' : 'saved offline'}. $reason',
         Colors.orange,
       );
+    }
+  }
+
+  // Reads whatever printed footer/code/keywords actually sit inside an
+  // uploaded file — the piece Upload was missing before. scanner_screen.dart
+  // already runs the exact same ML Kit recognizer over a fresh camera
+  // capture; this applies it to a file that's already digital instead,
+  // so classification below isn't limited to just the file's name or
+  // whatever was typed in "Name It". PDFs are rasterized to an image
+  // first (ML Kit only reads pixels, not PDF text) — just the first
+  // page, since a BISU form's footer code is always on page 1 and OCR-
+  // ing an entire multi-page PDF would slow every upload down for no
+  // real gain. Anything else (docx, txt, ...) isn't image-based, so
+  // there's nothing here to OCR — it simply falls back to name-based
+  // matching, same as before this existed. Any failure here (corrupt
+  // file, unsupported format, OCR error) is swallowed on purpose: OCR is
+  // a bonus signal for classification, never a requirement for the
+  // upload to succeed.
+  Future<String> _extractTextFromFile(PlatformFile file, Uint8List bytes) async {
+    final ext = (file.extension ?? '').toLowerCase();
+    String? imagePath;
+    var ownsFile = false;
+    try {
+      if (ext == 'jpg' || ext == 'jpeg' || ext == 'png') {
+        if (file.path != null) {
+          imagePath = file.path;
+        } else {
+          final tempDir = await getTemporaryDirectory();
+          final tempFile = File(
+              '${tempDir.path}/ocr_${DateTime.now().millisecondsSinceEpoch}.$ext');
+          await tempFile.writeAsBytes(bytes);
+          imagePath = tempFile.path;
+          ownsFile = true;
+        }
+      } else if (ext == 'pdf') {
+        final tempDir = await getTemporaryDirectory();
+        final pages = Printing.raster(bytes, pages: const [0], dpi: 150);
+        final page = await pages.first;
+        final pngBytes = await page.toPng();
+        final tempFile = File(
+            '${tempDir.path}/ocr_${DateTime.now().millisecondsSinceEpoch}.png');
+        await tempFile.writeAsBytes(pngBytes);
+        imagePath = tempFile.path;
+        ownsFile = true;
+      } else {
+        return '';
+      }
+
+      final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+      final result =
+          await recognizer.processImage(InputImage.fromFilePath(imagePath!));
+      await recognizer.close();
+      return result.text;
+    } catch (_) {
+      return '';
+    } finally {
+      // Only ever delete a scratch file this method created itself —
+      // never the caller's own picked file (file.path), which other
+      // code in this same upload may still need to read.
+      if (ownsFile && imagePath != null) {
+        try {
+          await File(imagePath).delete();
+        } catch (_) {}
+      }
     }
   }
 
@@ -387,15 +501,23 @@ class _UploadScreenState extends State<UploadScreen> {
         supabase.storage.from('documents').getPublicUrl(storagePath);
     final trimmedName = customName.trim();
 
+    // Reads the file's own printed footer/code (see _extractTextFromFile
+    // above) so classification below isn't limited to just the name
+    // typed in "Name It" or the raw filename — this is what actually
+    // makes Test Case 9's footer-code-first matching work for a photo
+    // or PDF whose filename carries no useful information at all (e.g.
+    // "Messenger_creation_....jpg").
+    final ocrText = await _extractTextFromFile(file, bytes);
+
     // Classification is footer-code-first (see
     // ClassificationRules.classifyDocument / document_code_parser.dart):
-    // if this file's name happens to carry a printed BISU code (e.g. a
-    // scan saved as "F-ADF-HRM-015 Training Design.pdf"), that's used
-    // directly; otherwise this falls back to the same keyword matching
-    // as before, against the file's name — the strongest signal
-    // available for an arbitrary uploaded file (see scanner_screen.dart
-    // for the OCR'd-text version of the same idea, which is the far
-    // more common way a code actually gets read). The Document Control
+    // if this file's OCR'd content or name happens to carry a printed
+    // BISU code (e.g. "F-ADF-HRM-015"), that's used directly; otherwise
+    // this falls back to keyword matching against whichever of OCR text,
+    // typed name, or filename is available — same idea as
+    // scanner_screen.dart's OCR'd-text matching, just also considering
+    // the name/filename here since an uploaded file (unlike a fresh
+    // camera capture) often has a meaningful one. The Document Control
     // Officer can still recategorize anything afterward.
     //
     // A revision skips all of this: it always reuses the original
@@ -404,7 +526,7 @@ class _UploadScreenState extends State<UploadScreen> {
     // always files into their own office, code or no code — see
     // scanner_screen.dart's identical rule for why.
     final classifyText =
-        '${trimmedName.isNotEmpty ? trimmedName : file.name} ${file.name}';
+        '${trimmedName.isNotEmpty ? trimmedName : file.name} ${file.name} $ocrText';
     final classification = ClassificationRules.classifyDocument(
       classifyText,
       _categories,
@@ -449,19 +571,23 @@ class _UploadScreenState extends State<UploadScreen> {
     final resolvedCategoryId = isRevision
         ? widget.revisionCategoryId
         : (hasFixedOffice ? _myOfficeCategoryId : (_selectedCategoryId ?? classification.categoryId));
-    final resolvedCategory = _categories.firstWhere(
-      (c) => c['id'] == resolvedCategoryId,
-      orElse: () => const {'name': 'Uncategorized'},
-    );
-    final officeName = resolvedCategory['name'] as String? ?? 'Uncategorized';
-    // Same Document Control Number scheme used by the scanner (e.g.
-    // "CCIS-2026-0001"), so every document — scanned or uploaded — is
-    // trackable the same way. This only stores the code; it isn't
-    // burned into the uploaded file itself since it can be any format
-    // the user picked, not one we generate.
-    final documentCode =
-        isRevision ? widget.revisionDocumentCode : await DocumentCode.next(officeName);
-    final revisionNumber = isRevision ? (widget.revisionNumber ?? 2) : 1;
+
+    // Test Case 9: a document that matches no office by code or keyword
+    // must never be filed away silently under a fallback "Uncategorized"
+    // bucket — it needs a human to say where it belongs. This can only
+    // happen when nothing already pins the office (Auto-classify was
+    // left selected and nothing matched); a revision always reuses its
+    // original document's office and a fixed-office account always
+    // files into its own office, so neither of those ever lands here.
+    // Throwing here (before anything is written to `documents`) leaves
+    // the office genuinely unassigned rather than guessed, and surfaces
+    // back up through _uploadAllDocuments's per-file catch so the
+    // uploader is prompted to pick a category manually and try again.
+    if (resolvedCategoryId == null) {
+      throw Exception(
+          'Couldn\'t detect an office for "${trimmedName.isNotEmpty ? trimmedName : file.name}" '
+          '— pick one from the Office Category dropdown instead of Auto-classify.');
+    }
 
     // Second-stage: which specific template/type this is. A code-based
     // match is trusted even for an Admin/Staff account's fixed office
@@ -469,6 +595,10 @@ class _UploadScreenState extends State<UploadScreen> {
     // upload is actually being filed into — otherwise it's discarded
     // and classification falls back to keyword matching within this
     // account's own templates (_myTemplates), exactly as before.
+    //
+    // Resolved before the control-number/office lookups below so a
+    // missing template can stop a fixed-office upload before a control
+    // number is even issued for it — see the check right after.
     Map<String, dynamic>? matchedTemplate;
     if (!isRevision) {
       final codeMatchUsable = classification.isCodeMatch &&
@@ -488,6 +618,37 @@ class _UploadScreenState extends State<UploadScreen> {
     }
     final resolvedTemplate = matchedTemplate ?? const {};
     final resolvedTemplateId = resolvedTemplate['id']?.toString();
+
+    // An Admin/Staff account's office is already fixed, so the part
+    // that actually needs to come from the file is WHICH document type
+    // this is — that's what the footer code (or, failing that, a
+    // keyword match against this office's own templates) is for. If
+    // neither matched anything, this file can't be tied to any known
+    // document, so it's declined here instead of filed with no type.
+    // The DCO isn't held to this (she isn't working from one office's
+    // fixed set of pre-registered templates), so this only applies when
+    // hasFixedOffice.
+    if (hasFixedOffice && !isRevision && resolvedTemplateId == null) {
+      throw Exception(
+          'The code in "${trimmedName.isNotEmpty ? trimmedName : file.name}" couldn\'t be '
+          'matched to any of your office\'s registered document types. Make '
+          'sure the file carries a recognizable footer/code, or ask the DCO '
+          'to register this as a template first.');
+    }
+
+    final resolvedCategory = _categories.firstWhere(
+      (c) => c['id'] == resolvedCategoryId,
+      orElse: () => const {'name': 'Uncategorized'},
+    );
+    final officeName = resolvedCategory['name'] as String? ?? 'Uncategorized';
+    // Same Document Control Number scheme used by the scanner (e.g.
+    // "CCIS-2026-0001"), so every document — scanned or uploaded — is
+    // trackable the same way. This only stores the code; it isn't
+    // burned into the uploaded file itself since it can be any format
+    // the user picked, not one we generate.
+    final documentCode =
+        isRevision ? widget.revisionDocumentCode : await DocumentCode.next(officeName);
+    final revisionNumber = isRevision ? (widget.revisionNumber ?? 2) : 1;
 
     // Retention period varies per office/category (set in the Office
     // Categories screen) instead of a flat 5 years for every document.
@@ -545,13 +706,23 @@ class _UploadScreenState extends State<UploadScreen> {
       await localDir.create(recursive: true);
     }
 
+    Uint8List bytes;
     if (file.bytes != null) {
-      await File(localPath).writeAsBytes(file.bytes!);
+      bytes = file.bytes!;
+      await File(localPath).writeAsBytes(bytes);
     } else if (file.path != null) {
+      bytes = await File(file.path!).readAsBytes();
       await File(file.path!).copy(localPath);
+    } else {
+      throw Exception('Cannot read file');
     }
 
     final trimmedName = customName.trim();
+    // Reads the file's own printed footer/code — same as
+    // _uploadOneOnline above — so office detection here isn't limited
+    // to just the typed name/filename either. ML Kit runs entirely
+    // on-device, so this works fine with no internet connection.
+    final ocrText = await _extractTextFromFile(file, bytes);
     // Footer-code-first here too (see _uploadOneOnline above) — offline
     // uploads skip template matching entirely (it's simply resolved
     // later, online, when SyncService actually pushes this to
@@ -559,9 +730,21 @@ class _UploadScreenState extends State<UploadScreen> {
     // immediately so the RIGHT retention period is remembered below.
     final resolvedCategoryId = _selectedCategoryId ??
         ClassificationRules.classifyDocument(
-          '${trimmedName.isNotEmpty ? trimmedName : file.name} ${file.name}',
+          '${trimmedName.isNotEmpty ? trimmedName : file.name} ${file.name} $ocrText',
           _categories,
         ).categoryId;
+
+    // Test Case 9, offline variant: same rule as _uploadOneOnline — an
+    // unmatched document is never queued under a guessed/empty office.
+    // Better to make the uploader pick a category now (they still have
+    // the file in front of them) than to queue something that would
+    // need correcting later once it reaches Supabase.
+    if (resolvedCategoryId == null) {
+      throw Exception(
+          'Couldn\'t detect an office for "${trimmedName.isNotEmpty ? trimmedName : file.name}" '
+          '— pick one from the Office Category dropdown instead of Auto-classify.');
+    }
+
     // Remembered now (while the category list is in memory offline) so
     // that whenever this queued upload eventually gets pushed to
     // Supabase, its retention_date can be computed using the SAME
@@ -1198,7 +1381,9 @@ class _UploadScreenState extends State<UploadScreen> {
                                       child: Text('Auto-classify')),
                                   ..._categories.map((cat) {
                                     final logo = DepartmentLogos.avatar(
-                                        cat['name'], size: 20);
+                                        cat['name'],
+                                        size: 20,
+                                        logoUrl: cat['logo_url'] as String?);
                                     return DropdownMenuItem(
                                       value: cat['id'] as String,
                                       child: Row(
@@ -1208,7 +1393,9 @@ class _UploadScreenState extends State<UploadScreen> {
                                             const SizedBox(width: 8),
                                           ],
                                           Expanded(
-                                            child: Text(cat['name'],
+                                            child: Text(
+                                                OfficeClusters.displayName(
+                                                    cat['name'] as String?),
                                                 overflow:
                                                     TextOverflow.ellipsis),
                                           ),
@@ -1314,7 +1501,7 @@ class _UploadScreenState extends State<UploadScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Uploading $_uploadedCount of ${_selectedFiles.length}...',
+                              'Reading & uploading $_uploadedCount of ${_selectedFiles.length}...',
                               style: TextStyle(
                                   fontSize: 11,
                                   color: Colors.grey.shade600),

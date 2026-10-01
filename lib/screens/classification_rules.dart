@@ -345,16 +345,32 @@ class ClassificationRules {
   ///
   /// 1. Look for a printed BISU footer code (e.g. "F-ADF-HRM-015")
   ///    anywhere in [text]. BISU's own forms, system procedures, and
-  ///    manuals already carry one — so a document that has it can be
-  ///    filed precisely from the code alone: the cluster segment
-  ///    resolves the office/category, and the full code is matched
-  ///    directly against [allTemplates]' own `form_code` field to
-  ///    resolve the exact template too, without reading the rest of
-  ///    the document. [allTemplates] is deliberately NOT scoped to one
-  ///    office — an exact code match is safe to search for across every
-  ///    office's templates, since the code itself already encodes which
-  ///    office it belongs to.
-  /// 2. If no code is found (or its cluster doesn't resolve to a real
+  ///    manuals already carry one, and the full code is matched
+  ///    directly against [allTemplates]' own `form_code` field to look
+  ///    for an EXACT, DCO-registered template — [allTemplates] is
+  ///    deliberately NOT scoped to one office, since an exact code
+  ///    match is safe to search for across every office's templates.
+  ///
+  ///    If an exact template is found AND it has its own `category_id`,
+  ///    THAT category wins — this is more specific than just guessing
+  ///    from the division/cluster segment, and it's what makes offices
+  ///    that share a division code work correctly: BISU Balilihan's 3
+  ///    colleges (CCIS/CTAS/CCJ) don't print their own division code at
+  ///    all — their forms carry the shared "Instruction" (INS) division
+  ///    like any other Academic Affairs form — so the only thing that
+  ///    tells a CCIS form apart from a plain Instruction form is which
+  ///    category its own template was registered under in Manage
+  ///    Templates. Without this step, every college's scanned document
+  ///    would silently misfile into the generic "Instruction" category
+  ///    instead of the college's own.
+  ///
+  ///    Only when no exact template match exists (or it has no category
+  ///    of its own) does the cluster segment's own division/cluster-name
+  ///    guess (via [DocumentCodeParser.categoryIdFor]) get used instead —
+  ///    still needed for a code that HAS been catalogued as a division
+  ///    but has no specific template registered for that exact form yet.
+  ///
+  /// 2. If no code is found at all (or nothing above resolves a real
   ///    category — e.g. categories were renamed), fall back to the
   ///    original keyword matching this system used before: [classify]
   ///    resolves the office/category, and [suggestTemplateId] resolves
@@ -371,11 +387,19 @@ class ClassificationRules {
   }) {
     final parsed = DocumentCodeParser.parse(text);
     if (parsed != null) {
-      final categoryId = DocumentCodeParser.categoryIdFor(
-          parsed, categories, matchCategoryId);
+      final matchedTemplate =
+          DocumentCodeParser.templateFor(parsed, allTemplates);
+      final templateCategoryId = matchedTemplate?['category_id']?.toString();
+      final templateCategoryValid = templateCategoryId != null &&
+          templateCategoryId.isNotEmpty &&
+          categories.any((c) => c['id']?.toString() == templateCategoryId);
+
+      final categoryId = templateCategoryValid
+          ? templateCategoryId
+          : DocumentCodeParser.categoryIdFor(
+              parsed, categories, matchCategoryId);
+
       if (categoryId != null) {
-        final matchedTemplate =
-            DocumentCodeParser.templateFor(parsed, allTemplates);
         return ClassificationResult(
           categoryId: categoryId,
           templateId: matchedTemplate?['id']?.toString(),
@@ -386,7 +410,7 @@ class ClassificationRules {
           label: DocumentCodeParser.clusterToRuleLabel[parsed.cluster],
         );
       }
-      // A code was found but its cluster didn't resolve to any existing
+      // A code was found but nothing above resolved any existing
       // category — fall through to keywords rather than giving up.
     }
 

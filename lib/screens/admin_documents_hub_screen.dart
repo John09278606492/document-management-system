@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'all_documents_screen.dart';
 import 'staff_documents_screen.dart';
+import 'office_clusters.dart';
 
 /// Admin's "My Documents" tab landing screen. Previously this tab went
 /// straight into StaffDocumentsScreen, which only ever shows whoever is
@@ -90,7 +91,7 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
             .select('name')
             .eq('id', categoryId)
             .maybeSingle();
-        categoryName = cat?['name']?.toString();
+        categoryName = OfficeClusters.displayName(cat?['name']?.toString());
       }
 
       var staff = <Map<String, dynamic>>[];
@@ -269,14 +270,21 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 0, 16, 0),
                     child: Row(
                       children: [
-                        if (Navigator.canPop(context))
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back,
-                                color: Colors.white),
-                            onPressed: () => Navigator.pop(context),
-                          )
-                        else
-                          const SizedBox(width: 8),
+                        // Always shown: pops when pushed as its own
+                        // route, otherwise falls back to onBack (jumps
+                        // to the Home tab) when showing as the Admin's
+                        // "Documents" bottom-nav tab.
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back,
+                              color: Colors.white),
+                          onPressed: () {
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              widget.onBack?.call();
+                            }
+                          },
+                        ),
                         ClipOval(
                           child: Image.asset('assets/images/bisu_logo.webp',
                               width: 36, height: 36, fit: BoxFit.cover),

@@ -8,6 +8,7 @@ import 'document_details_screen.dart';
 import 'activity_logger.dart';
 import 'scanner_screen.dart';
 import 'upload_screen.dart';
+import 'office_clusters.dart';
 
 class AllDocumentsScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -1696,6 +1697,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
     switch (ext) {
       case 'pdf': return Icons.picture_as_pdf_rounded;
       case 'doc': case 'docx': return Icons.description_rounded;
+      case 'xls': case 'xlsx': case 'csv': return Icons.table_chart_rounded;
       case 'jpg': case 'jpeg': case 'png': return Icons.image_rounded;
       case 'txt': return Icons.text_snippet_rounded;
       default: return Icons.insert_drive_file_rounded;
@@ -1708,6 +1710,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
     switch (ext) {
       case 'pdf': return const Color(0xFFE53935);
       case 'doc': case 'docx': return const Color(0xFF1565C0);
+      case 'xls': case 'xlsx': case 'csv': return const Color(0xFF0F9D58);
       case 'jpg': case 'jpeg': case 'png': return const Color(0xFF1B7A3E);
       case 'txt': return const Color(0xFFE65100);
       default: return Colors.grey;
@@ -1774,15 +1777,22 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
                         padding: const EdgeInsets.fromLTRB(4, 0, 16, 0),
                         child: Row(
                           children: [
-                            // ✅ FIXED: Hide back button when in bottom nav
-                            if (Navigator.canPop(context))
-                              IconButton(
-                                icon: const Icon(Icons.arrow_back,
-                                    color: Colors.white),
-                                onPressed: () => Navigator.pop(context),
-                              )
-                            else
-                              const SizedBox(width: 8),
+                            // Always shown: pops when pushed as its own
+                            // route (how this screen is used today),
+                            // otherwise falls back to onBack if a future
+                            // caller ever embeds this directly as a
+                            // bottom-nav tab.
+                            IconButton(
+                              icon: const Icon(Icons.arrow_back,
+                                  color: Colors.white),
+                              onPressed: () {
+                                if (Navigator.canPop(context)) {
+                                  Navigator.pop(context);
+                                } else {
+                                  widget.onBack?.call();
+                                }
+                              },
+                            ),
                             ClipOval(
                               child: Image.asset(
                                   'assets/images/bisu_logo.webp',
@@ -2184,12 +2194,29 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
                                                 size: 18),
                                           ),
                                           const SizedBox(width: 10),
-                                          Text(catName,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.bold,
-                                              )),
+                                          // Wrapped in Expanded so a long
+                                          // office name ("College of
+                                          // Computing and Information
+                                          // Sciences") shrinks to fit and
+                                          // ellipsizes instead of
+                                          // overflowing past the banner's
+                                          // edge — the count badge and
+                                          // chevron after it need to stay
+                                          // on screen no matter how long
+                                          // the name is.
+                                          Expanded(
+                                            child: Text(
+                                                OfficeClusters.displayName(
+                                                    catName),
+                                                overflow:
+                                                    TextOverflow.ellipsis,
+                                                maxLines: 1,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.bold,
+                                                )),
+                                          ),
                                           const SizedBox(width: 8),
                                           Container(
                                             padding:
@@ -2416,7 +2443,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
                                                       ),
                                                     ),
                                                     GestureDetector(
-                                                      onTap: () => _showOptionsSheet(doc, catName, catColor),
+                                                      onTap: () => _showOptionsSheet(doc, OfficeClusters.displayName(catName), catColor),
                                                       child: Container(
                                                         padding: const EdgeInsets.all(8),
                                                         decoration: BoxDecoration(
@@ -2570,7 +2597,13 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
             )
           else
             SizedBox(
-              height: 92,
+              // Was 92 — a bold 2-line name (icon + gap + 2 lines of 12pt
+              // bold text + gap + bottom label, inside 12px padding on
+              // both top and bottom) can render a few pixels taller than
+              // that on some devices' font metrics, causing a bottom
+              // overflow. 112 leaves real headroom instead of being
+              // exactly the theoretical minimum.
+              height: 112,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -2601,6 +2634,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
                         ],
                       ),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
@@ -2616,7 +2650,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
                                   color: Color(0xFF1A1A1A)),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis),
-                          const Spacer(),
+                          const SizedBox(height: 6),
                           Text(
                               retention != null
                                   ? '$retention yr retention'

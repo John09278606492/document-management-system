@@ -356,12 +356,20 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                                               color: Colors.white
                                                   .withValues(alpha: 0.5)),
                                           const SizedBox(width: 4),
-                                          Text(
-                                            userName,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.white
-                                                  .withValues(alpha: 0.7),
+                                          // Expanded so a long name doesn't
+                                          // push the role badge off the
+                                          // edge of this log card — it
+                                          // just ellipsizes instead.
+                                          Expanded(
+                                            child: Text(
+                                              userName,
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.7),
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(width: 6),

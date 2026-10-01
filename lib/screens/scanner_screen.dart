@@ -1,8 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart'
-    show compute, consolidateHttpClientResponseBytes;
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -15,11 +15,23 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:archive/archive.dart';
+import 'package:xml/xml.dart' as xml;
 import 'classification_rules.dart';
 import 'document_code_parser.dart';
 import 'activity_logger.dart';
 import 'document_code.dart';
 import 'department_logos.dart';
+import 'office_clusters.dart';
+
+// The placeholder a DCO-registered .docx template's body should contain
+// to mark exactly where a matched scan's recognized text gets inserted —
+// e.g. a paragraph that just reads "[[CONTENT]]" (see the hint shown in
+// manage_templates_screen.dart's template file upload). Matching is
+// case/whitespace-insensitive so a stray space or capitalization doesn't
+// silently break it.
+final RegExp _docxContentPlaceholder =
+    RegExp(r'\[\[\s*CONTENT\s*\]\]', caseSensitive: false);
 
 // Runs on a background isolate via compute() so rotating a large photo
 // doesn't freeze the UI thread. Must be a top-level (or static) function —
@@ -86,6 +98,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
   List<Uint8List> pages = [];
   List<String> pageTexts = [];
   int currentPageIndex = 0;
+
+  // A matched template's own file, keyed by its storage URL — this one
+  // scan screen often downloads the SAME registered template more than
+  // once (a live preview/"Open With" pass, then the real Save), and
+  // without this every one of those re-fetches the full file over the
+  // network again. Cleared automatically whenever the screen itself is
+  // disposed (it's never persisted), so this is purely a this-scan,
+  // in-memory convenience, never a source of a stale file across scans.
+  final Map<String, Uint8List> _templateByteCache = {};
 
   bool isProcessing = false;
   bool isUploading = false;
@@ -198,13 +219,33 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   bool get hasFixedOffice => !isRevision && _myOfficeCategoryId != null;
 
+  // Every division code (a footer code's 3rd segment, e.g. "HRM" in
+  // "F-ADF-HRM-015") actually used by one of THIS office's own
+  // registered templates — read directly off their stored form_code,
+  // never from the categories table. The cross-office guards below
+  // also check ClassificationRules.classifyDocument's own verdict, but
+  // that depends on resolving a full category id for the scanned
+  // code — which silently fails, and falls through to a keyword guess
+  // against this office's own templates as if no code had been found
+  // at all, the moment a scanned division isn't mapped to any
+  // registered category yet (no "Administrative Services" category
+  // exists in Manage Document Codes, say, even though "ADM" itself is
+  // a perfectly real, recognized division). This doesn't need that
+  // resolution to work at all — it only asks whether the scanned
+  // code's division is one this office's own forms actually use.
+  Set<String> get _myOwnDivisions => _myTemplates
+      .map((t) => DocumentCodeParser.parse((t['form_code'] ?? '').toString())
+          ?.division)
+      .whereType<String>()
+      .toSet();
+
   String? get _myOfficeName {
     if (_myOfficeCategoryId == null) return null;
     final match = categories.firstWhere(
       (c) => c['id'] == _myOfficeCategoryId,
       orElse: () => const {},
     );
-    return match['name'] as String?;
+    return OfficeClusters.displayName(match['name'] as String?);
   }
 
   @override
@@ -342,6 +383,34 @@ class _ScannerScreenState extends State<ScannerScreen> {
         }
       }
 
+      // A fixed-office account can only ever scan its OWN office's
+      // documents — checked right here, the instant OCR reads the
+      // page, instead of waiting until Save/Upload. Confirmed against
+      // a real test scan: the code DOES get read correctly (e.g.
+      // "F-ADF-ADM-011", division "ADM") — the earlier attempts at
+      // this still "scanning" weren't a detection failure, they just
+      // only blocked the final Save step, so a scan that was never
+      // taken that far still looked like it "worked". Rejecting here
+      // instead means the page is never even added to the scan, so
+      // there's nothing left to accidentally keep filling in a title
+      // for and saving. (_uploadDocument still carries its own copy of
+      // this same check too, for the case of a multi-page scan where a
+      // LATER page turns out to be the foreign one.)
+      if (hasFixedOffice) {
+        final detectedCode = DocumentCodeParser.parse(text);
+        final myDivisions = _myOwnDivisions;
+        if (detectedCode != null &&
+            myDivisions.isNotEmpty &&
+            !myDivisions.contains(detectedCode.division)) {
+          setState(() => isProcessing = false);
+          final friendlyName = DocumentCodeParser.divisionName(
+              detectedCode.cluster, detectedCode.division);
+          await _showForeignOfficeDialog(
+              friendlyName ?? detectedCode.division, detectedCode.canonical);
+          return;
+        }
+      }
+
       setState(() {
         pages.add(bytes);
         pageTexts.add(text);
@@ -364,10 +433,83 @@ class _ScannerScreenState extends State<ScannerScreen> {
           TextRecognizer(script: TextRecognitionScript.latin);
       final result = await recognizer.processImage(inputImage);
       await recognizer.close();
-      return result.text;
+      // Rebuilt into real reading order (see _reconstructReadingOrder)
+      // rather than ML Kit's own block order — which does NOT reliably
+      // match how the page reads, most visibly on anything laid out in
+      // columns (like this form's "ITEM | DESCRIPTION" table, where
+      // the two columns come back as unrelated blocks). This still
+      // contains every character ML Kit recognized, including the
+      // printed footer code (e.g. "F-ADF-HRM-015") — it only ever
+      // reorders/regroups text, never removes any, so
+      // ClassificationRules.classifyDocument (which reads this same
+      // text to match the scan to a template) keeps working exactly as
+      // before. Any actual trimming for how the text looks inside the
+      // filled .docx happens later, on a throwaway copy — see
+      // _bodyOnlyForDocx, used only at fill time.
+      return _reconstructReadingOrder(result);
     } catch (e) {
       return '';
     }
+  }
+
+  // ML Kit groups recognized text into blocks, but neither the block
+  // order nor a block's own line order reliably matches how a human
+  // reads the page — most visible on anything laid out in columns: a
+  // left column and its matching right column (an "ITEM | DESCRIPTION"
+  // table row, a label and its value side by side) come back as two
+  // separate, unrelated blocks, often nowhere near each other in the
+  // result. This throws that grouping away and rebuilds it purely from
+  // where each line actually sits: every recognized line, sorted
+  // top-to-bottom by its own position, and any lines whose vertical
+  // span substantially overlaps (so: sitting on the same visual row)
+  // joined left-to-right onto one line — separated by a run of spaces,
+  // same as someone would type a table in plain text — instead of
+  // scattering them as unrelated, separate lines.
+  String _reconstructReadingOrder(RecognizedText result) {
+    final allLines = <TextLine>[
+      for (final block in result.blocks) ...block.lines,
+    ];
+    if (allLines.isEmpty) return result.text;
+
+    allLines.sort(
+        (a, b) => a.boundingBox.top.compareTo(b.boundingBox.top));
+
+    final rows = <List<TextLine>>[];
+    for (final line in allLines) {
+      final box = line.boundingBox;
+      final lineHeight = (box.bottom - box.top).abs();
+      List<TextLine>? targetRow;
+      for (final row in rows) {
+        final rowTop =
+            row.map((l) => l.boundingBox.top).reduce((a, b) => a < b ? a : b);
+        final rowBottom = row
+            .map((l) => l.boundingBox.bottom)
+            .reduce((a, b) => a > b ? a : b);
+        final overlap = (rowBottom < box.bottom ? rowBottom : box.bottom) -
+            (rowTop > box.top ? rowTop : box.top);
+        // More than half this line's own height has to fall inside the
+        // row's span — generous enough to tolerate the usual baseline
+        // jitter between two side-by-side columns, strict enough not
+        // to fuse two genuinely separate lines of running text.
+        if (overlap > lineHeight * 0.5) {
+          targetRow = row;
+          break;
+        }
+      }
+      if (targetRow != null) {
+        targetRow.add(line);
+      } else {
+        rows.add([line]);
+      }
+    }
+
+    final reconstructed = rows.map((row) {
+      row.sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
+      return row.map((l) => l.text).join('     ');
+    });
+
+    final joined = reconstructed.join('\n');
+    return joined.trim().isEmpty ? result.text : joined;
   }
 
   // Guards against accepting a blank page, an out-of-focus photo, or a
@@ -432,6 +574,61 @@ class _ScannerScreenState extends State<ScannerScreen> {
       ),
     );
     return keepAnyway == true;
+  }
+
+  // Shown the moment OCR reads a printed footer code whose division
+  // doesn't belong to this account's own fixed office (see
+  // _myOwnDivisions) — a hard stop, not a choice like
+  // _confirmNoTextDetected above: there's no legitimate reason for
+  // this office to be scanning that document, so the only action is
+  // acknowledging it and retaking/removing the page.
+  Future<void> _showForeignOfficeDialog(
+      String scannedOfficeName, String scannedCode) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.block_rounded,
+                  color: Colors.red, size: 20),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child:
+                  Text('Not Your Office\'s Document', style: TextStyle(fontSize: 15)),
+            ),
+          ],
+        ),
+        content: Text(
+          'This page\'s printed code ($scannedCode) belongs to '
+          '$scannedOfficeName, not ${_myOfficeName ?? 'your office'}. '
+          'It wasn\'t added to this scan — scan it from that office\'s '
+          'own account instead, or ask the DCO to handle it.',
+          style: const TextStyle(fontSize: 13, height: 1.4),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF003087),
+              foregroundColor: Colors.white,
+              shape:
+                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showSnack(String msg, Color color) {
@@ -542,50 +739,21 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
   }
 
-  // Downloads a network image (used for the uploaded letterhead
-  // template, which lives in Supabase Storage, not app assets) and
-  // wraps it for the PDF library. Same null-safe contract as
-  // _loadPdfImage above — never throws, just returns null on failure.
-  Future<pw.MemoryImage?> _loadNetworkPdfImage(String url) async {
-    try {
-      final client = HttpClient();
-      final request = await client.getUrl(Uri.parse(url));
-      final response = await request.close();
-      final bytes = await consolidateHttpClientResponseBytes(response);
-      client.close();
-      return pw.MemoryImage(bytes);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  // The Super Admin's uploaded official letterhead (Document Template
-  // screen), if one has been set active. Null if none has been
-  // uploaded yet, or on any error — callers fall back to the app's
-  // default header design in that case.
-  Future<pw.MemoryImage?> _loadActiveLetterhead() async {
-    try {
-      final rows = await Supabase.instance.client
-          .from('document_templates')
-          .select()
-          .eq('is_active', true)
-          .order('created_at', ascending: false)
-          .limit(1);
-      if (rows.isEmpty) return null;
-      final imageUrl = rows.first['image_url'] as String?;
-      if (imageUrl == null || imageUrl.isEmpty) return null;
-      return _loadNetworkPdfImage(imageUrl);
-    } catch (_) {
-      return null;
-    }
-  }
-
   Future<Uint8List> _generatePDF({
     String? documentCode,
     String? officeName,
     String? uploaderName,
     String? uploaderRole,
     int revisionNumber = 1,
+    // Which registered document type (see manage_templates_screen.dart)
+    // this scan was matched to — printed in the footer alongside the
+    // DMS's own sequential Document Control No. so the exported file
+    // also shows BISU's own official form code/name for that document
+    // type, not just the internal tracking number. Both null when the
+    // scan wasn't matched to any registered template (e.g. the DCO's
+    // own uploads, which aren't held to a fixed template set).
+    String? templateFormCode,
+    String? templateName,
   }) async {
     final pdf = pw.Document();
     final title = _titleController.text.isNotEmpty
@@ -601,12 +769,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final departmentLogo = departmentLogoPath != null
         ? await _loadPdfImage(departmentLogoPath)
         : null;
-
-    // The Super Admin's uploaded official letterhead (Document Template
-    // screen), if any. When set, it REPLACES the generic navy header
-    // below entirely — so an exported document matches BISU's real
-    // official paperwork instead of the app's own generic design.
-    final letterheadImage = await _loadActiveLetterhead();
+    // officeName itself stays the bare code above (that's what the logo
+    // lookup keys on) — only the text actually printed on the page below
+    // should read out the full office name.
+    final officeDisplayName = OfficeClusters.displayName(officeName);
 
     pdf.addPage(
       pw.MultiPage(
@@ -638,24 +804,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         ),
         header: !showHeader
             ? null
-            : letterheadImage != null
-                ? (context) => pw.Container(
-                      width: double.infinity,
-                      // Capped height — a header has to fit entirely on
-                      // one page (unlike the body text, it can't split
-                      // across pages), so if the uploaded letterhead
-                      // photo is tall/portrait rather than a short
-                      // banner strip, scaling it to fill the page WIDTH
-                      // with no height limit (the old fitWidth-only
-                      // behavior) could make it taller than the page
-                      // itself. BoxFit.contain inside a fixed height
-                      // keeps it a reasonable banner size no matter what
-                      // shape the source photo actually is.
-                      height: 70,
-                      padding: const pw.EdgeInsets.only(bottom: 10),
-                      child: pw.Image(letterheadImage, fit: pw.BoxFit.contain),
-                    )
-                : (context) => pw.Container(
+            : (context) => pw.Container(
                   padding: const pw.EdgeInsets.all(12),
                   decoration: pw.BoxDecoration(
                     color: PdfColor.fromHex('003087'),
@@ -738,32 +887,62 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     ],
                   ),
                 ),
-        footer: (showPageNumbers || documentCode != null)
+        footer: (showPageNumbers ||
+                documentCode != null ||
+                (templateFormCode ?? '').isNotEmpty ||
+                (templateName ?? '').isNotEmpty)
             ? (context) => pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                   children: [
-                    if (documentCode != null) ...[
+                    // The "Document Type" line is shown whenever a
+                    // template was matched, even with no Document
+                    // Control No. yet — that number only gets issued at
+                    // actual save time (it's a real atomic sequence, not
+                    // something Preview should burn a number from just
+                    // to show what the file will look like), but the
+                    // matched template itself is already known and
+                    // should show up in Preview too, not just the final
+                    // saved file.
+                    if (documentCode != null ||
+                        (templateFormCode ?? '').isNotEmpty ||
+                        (templateName ?? '').isNotEmpty) ...[
                       pw.Divider(
                           color: PdfColor.fromHex('CCCCCC'), thickness: 0.5),
                       pw.SizedBox(height: 2),
-                      pw.Row(
-                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                        children: [
-                          pw.Text(
-                            'Document Control No.: $documentCode${revisionNumber > 1 ? ' · Rev $revisionNumber' : ''}',
-                            style: pw.TextStyle(
-                                fontSize: 7.5,
-                                color: PdfColor.fromHex('003087'),
-                                fontWeight: pw.FontWeight.bold),
-                          ),
-                          pw.Text(
-                            'Office: ${officeName ?? 'Uncategorized'}',
-                            style: const pw.TextStyle(
-                                fontSize: 7.5, color: PdfColors.grey700),
-                          ),
-                        ],
-                      ),
-                      if ((uploaderName ?? '').isNotEmpty) ...[
+                      if (documentCode != null)
+                        pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(
+                              'Document Control No.: $documentCode${revisionNumber > 1 ? ' · Rev $revisionNumber' : ''}',
+                              style: pw.TextStyle(
+                                  fontSize: 7.5,
+                                  color: PdfColor.fromHex('003087'),
+                                  fontWeight: pw.FontWeight.bold),
+                            ),
+                            pw.Text(
+                              'Office: ${officeDisplayName.isEmpty ? 'Uncategorized' : officeDisplayName}',
+                              style: const pw.TextStyle(
+                                  fontSize: 7.5, color: PdfColors.grey700),
+                            ),
+                          ],
+                        ),
+                      if ((templateFormCode ?? '').isNotEmpty ||
+                          (templateName ?? '').isNotEmpty) ...[
+                        if (documentCode != null) pw.SizedBox(height: 1),
+                        pw.Text(
+                          'Document Type: '
+                          '${(templateFormCode ?? '').isNotEmpty ? templateFormCode : ''}'
+                          '${(templateFormCode ?? '').isNotEmpty && (templateName ?? '').isNotEmpty ? ' · ' : ''}'
+                          '${templateName ?? ''}',
+                          style: pw.TextStyle(
+                              fontSize: 7.5,
+                              color: PdfColor.fromHex('003087'),
+                              fontWeight: pw.FontWeight.bold),
+                        ),
+                      ],
+                      if (documentCode != null &&
+                          (uploaderName ?? '').isNotEmpty) ...[
                         pw.SizedBox(height: 1),
                         pw.Text(
                           'Uploaded by: $uploaderName'
@@ -818,11 +997,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
           // `overflow` is explicitly set to TextOverflow.span — its
           // real default is TextOverflow.visible, which is NOT
           // splittable. Every earlier fix (removing the Container,
-          // moving the border to pageTheme, capping the letterhead
-          // height) was correct but beside the point: this bare Text
-          // was never actually allowed to span pages, so any scan
-          // whose text was taller than one page — regardless of
-          // border/header/letterhead settings — hit this exact
+          // moving the border to pageTheme) was correct but beside the
+          // point: this bare Text was never actually allowed to span
+          // pages, so any scan whose text was taller than one page —
+          // regardless of border/header settings — hit this exact
           // exception. Setting overflow: TextOverflow.span here is
           // the fix.
           pw.Text(
@@ -973,6 +1151,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final category = categories.firstWhere((c) => c['id'] == categoryId,
         orElse: () => const {'name': null});
     final officeName = category['name'] as String?;
+    final officeDisplayName = OfficeClusters.displayName(officeName);
 
     Uint8List uploadBytes;
     String fileName;
@@ -1075,7 +1254,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
       });
 
       await ActivityLogger.log('Scanned new template: $templateName');
-      successMessage = 'Template "$templateName" saved to ${officeName ?? "office"}';
+      successMessage =
+          'Template "$templateName" saved to ${officeDisplayName.isEmpty ? "office" : officeDisplayName}';
     }
 
     setState(() {
@@ -1093,6 +1273,88 @@ class _ScannerScreenState extends State<ScannerScreen> {
     });
 
     _showSnack(successMessage, Colors.green);
+  }
+
+  // Same footer-code-first / keyword-fallback matching _uploadDocument
+  // runs below, but as a read-only lookup — used by "Open With..." to
+  // decide whether a REGISTERED template's own reference file (see
+  // manage_templates_screen.dart's Form Code / file upload) should be
+  // opened for editing instead of a freshly-generated, generic scan
+  // export. Kept deliberately separate from _uploadDocument's own
+  // matching (rather than sharing one method) so this can be called
+  // safely at any time — e.g. before the office/control-number/file
+  // work that method only does once it's actually saving — without
+  // touching that already-working save path.
+  //
+  // Returns null for a revision (which always keeps its original
+  // document, never a freshly-matched template) or when nothing in this
+  // office's registered document types matches the current scan.
+  Map<String, dynamic>? _matchTemplateForCurrentScan() {
+    if (isRevision) return null;
+    final scanText = '${_titleController.text} ${_textController.text}';
+    final classification = ClassificationRules.classifyDocument(
+      scanText,
+      categories,
+      allTemplates: _allTemplates,
+      officeTemplates: _myTemplates,
+    );
+    final resolvedCategoryId = hasFixedOffice
+        ? _myOfficeCategoryId
+        : (selectedCategoryId ?? classification.categoryId);
+    final codeMatchUsable = classification.isCodeMatch &&
+        (!hasFixedOffice || classification.categoryId == resolvedCategoryId);
+    if (codeMatchUsable && classification.templateId != null) {
+      final match = _allTemplates.firstWhere(
+          (t) => t['id'] == classification.templateId,
+          orElse: () => const {});
+      return match.isEmpty ? null : match;
+    }
+    // A printed code WAS found, and it names a real office — just not
+    // this account's own one (e.g. an ADM form scanned from the HRM
+    // account). That's a confident "this isn't ours" signal, not "no
+    // match, fall back to a guess" — never let a keyword match or the
+    // single-template last resort below quietly pretend some other
+    // office's document is this office's own. Two checks, since either
+    // one alone can miss it: classifyDocument's own verdict (works even
+    // when the code's division has no registered template anywhere),
+    // and a direct division comparison against this office's OWN
+    // templates (works even when classifyDocument couldn't resolve a
+    // category for that division at all — see _myOwnDivisions).
+    // (_uploadDocument carries the same two guards, where a hit
+    // actually rejects the save with an explanation instead of just
+    // showing no match here.)
+    final crossOfficeCode = hasFixedOffice &&
+        classification.isCodeMatch &&
+        classification.categoryId != null &&
+        classification.categoryId != resolvedCategoryId;
+    final rawCode = DocumentCodeParser.parse(scanText);
+    final myDivisions = _myOwnDivisions;
+    final foreignDivisionCode = hasFixedOffice &&
+        rawCode != null &&
+        myDivisions.isNotEmpty &&
+        !myDivisions.contains(rawCode.division);
+    if (crossOfficeCode || foreignDivisionCode) return null;
+    if (hasFixedOffice) {
+      final templateId =
+          ClassificationRules.suggestTemplateId(scanText, _myTemplates);
+      if (templateId != null) {
+        final match = _myTemplates.firstWhere((t) => t['id'] == templateId,
+            orElse: () => const {});
+        if (match.isNotEmpty) return match;
+      }
+      // Nothing matched by footer code or by keyword — there is no
+      // longer a "well, this office only has one template, so it must
+      // be that one" guess here. That used to apply even to a scan
+      // with NO printed code and NO keyword overlap at all (a plain
+      // letter with nobody's footer on it, say), which is exactly the
+      // access-scoping rule above exists to prevent: zero real
+      // evidence this document is even this office's. An office with
+      // one template now just shows no match in Preview/Open With
+      // until a code or a keyword actually hits — same as any other
+      // office — rather than guessing.
+      return null;
+    }
+    return null;
   }
 
   Future<void> _uploadDocument() async {
@@ -1147,15 +1409,82 @@ class _ScannerScreenState extends State<ScannerScreen> {
           : (hasFixedOffice
               ? _myOfficeCategoryId
               : (selectedCategoryId ?? classification.categoryId));
-      final resolvedCategory = categories.firstWhere(
-        (c) => c['id'] == resolvedCategoryId,
-        orElse: () => const {'name': 'Uncategorized'},
-      );
-      final officeName = resolvedCategory['name'] as String? ?? 'Uncategorized';
-      final documentCode = isRevision
-          ? widget.revisionDocumentCode
-          : await DocumentCode.next(officeName);
-      final revisionNumber = isRevision ? (widget.revisionNumber ?? 2) : 1;
+
+      // Test Case 9: a scan that matches no office by code or keyword
+      // must never be filed under a guessed "Uncategorized" bucket — the
+      // same rule _uploadAsTemplate already applies above for templates.
+      // This only triggers when nothing already pins the office (no
+      // footer code, no keyword match, and the DCO never picked one
+      // manually below); a revision always keeps its original document's
+      // office and a fixed-office account always files into its own, so
+      // neither of those reaches here. Throwing now — before the file is
+      // generated/uploaded or a control number is issued — is caught by
+      // _uploadDocument's catch below, which leaves the scanned pages
+      // and text exactly as they were so the DCO/Staff member can just
+      // pick an office from the dropdown and tap Save again.
+      if (resolvedCategoryId == null) {
+        throw Exception('Couldn\'t detect an office for this document — '
+            'pick one manually below, or tap "Suggest" first, before saving.');
+      }
+
+      // A fixed-office account (Admin/Staff) can only ever file into
+      // its OWN office — but a printed code that clearly names a
+      // DIFFERENT, real office (e.g. an ADM form scanned from the HRM
+      // account) is not the same situation as "no code at all, fall
+      // back to a keyword guess". It's a confident "this document
+      // isn't this office's to scan" signal, and it has to stop the
+      // save here, before any keyword/last-resort template guessing,
+      // control number, or generated file — otherwise the fallbacks
+      // below would happily keyword-match it against this office's own
+      // templates, or (if this office only has one template
+      // registered) silently file it under that one template anyway,
+      // which is exactly the bug this guard exists to prevent.
+      if (hasFixedOffice &&
+          classification.isCodeMatch &&
+          classification.categoryId != null &&
+          classification.categoryId != resolvedCategoryId) {
+        final scannedOfficeRow = categories.firstWhere(
+            (c) => c['id'] == classification.categoryId,
+            orElse: () => const {});
+        final scannedOfficeName =
+            OfficeClusters.displayName(scannedOfficeRow['name'] as String?) ??
+                scannedOfficeRow['name'] as String? ??
+                'a different office';
+        throw Exception(
+            'This scan\'s printed code belongs to $scannedOfficeName, not '
+            '${_myOfficeName ?? 'your office'} — it wasn\'t saved. Scan it '
+            'from that office\'s own account instead, or ask the DCO to '
+            'handle it.');
+      }
+
+      // Second guard, for the same situation: the check above only
+      // fires once classifyDocument manages to resolve a full category
+      // for the scanned code — which it CAN'T when that division has
+      // no registered template anywhere yet (no "Administrative
+      // Services"/ADM category exists in Manage Document Codes, say,
+      // even though "ADM" itself is a perfectly real, recognized
+      // division). classifyDocument then quietly falls through to a
+      // keyword guess against THIS office's own templates, as if no
+      // code had been found at all — which is how a scan with a clear,
+      // readable, but unregistered foreign code could still slip
+      // through the check above. This compares the scanned code's
+      // division directly against the divisions THIS office's own
+      // templates actually use (see _myOwnDivisions) — no category
+      // resolution involved, so there's nothing for it to fail at.
+      final rawCode = DocumentCodeParser.parse(scanText);
+      final myDivisions = _myOwnDivisions;
+      if (hasFixedOffice &&
+          rawCode != null &&
+          myDivisions.isNotEmpty &&
+          !myDivisions.contains(rawCode.division)) {
+        final friendlyName =
+            DocumentCodeParser.divisionName(rawCode.cluster, rawCode.division);
+        throw Exception(
+            'This scan\'s printed code is for ${friendlyName ?? rawCode.division} '
+            '(${rawCode.division}), not ${_myOfficeName ?? 'your office'} — it '
+            'wasn\'t saved. Scan it from that office\'s own account instead, or '
+            'ask the DCO to handle it.');
+      }
 
       // Second-stage: which specific template/type this is. A
       // code-based match is trusted even when it names a DIFFERENT
@@ -1166,6 +1495,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
       // from an office this document isn't even being filed under),
       // and classification falls back to keyword matching within this
       // account's own templates (_myTemplates), exactly as before.
+      //
+      // Resolved before the office/control-number work below so that,
+      // for a fixed-office account, a missing template can stop the
+      // save before anything (a control number, a generated file) is
+      // produced for it — see the check right after.
       Map<String, dynamic>? matchedTemplate;
       if (!isRevision) {
         final codeMatchUsable = classification.isCodeMatch &&
@@ -1181,10 +1515,53 @@ class _ScannerScreenState extends State<ScannerScreen> {
               ? _myTemplates.firstWhere((t) => t['id'] == templateId,
                   orElse: () => const {})
               : null;
+          // No more "this office only has one template, so it must be
+          // that one" guess when neither a code nor a keyword actually
+          // matched. That shortcut is exactly what let a document with
+          // NO printed footer code and NO real keyword overlap — a
+          // plain letter with nobody's footer on it — get silently
+          // accepted and filed as this office's own, which is the one
+          // thing the access-scoping check above exists to prevent. A
+          // scan with zero real evidence now just hard-fails below with
+          // "couldn't be matched", the same as any other office that
+          // has more than one template, rather than being guessed.
         }
       }
       final resolvedTemplate = matchedTemplate ?? const {};
       final resolvedTemplateId = resolvedTemplate['id']?.toString();
+
+      // An Admin/Staff account's office is always fixed, so the part
+      // that's actually supposed to come from the scan is WHICH
+      // document type this is — that's what the footer code (or, failing
+      // that, a keyword match against this office's own templates) is
+      // for. If neither found anything, this scan can't be matched to a
+      // known document at all, so it's declined here rather than filed
+      // with no type — same idea as the office-level check above, just
+      // one stage further in. The DCO's own uploads aren't held to this
+      // (she doesn't work from a fixed set of pre-registered templates
+      // the way an office does), so this only applies when hasFixedOffice.
+      if (hasFixedOffice && !isRevision && resolvedTemplateId == null) {
+        throw Exception(
+            'This scan\'s code couldn\'t be matched to any of your office\'s '
+            'registered document types. Make sure the form\'s footer/code is '
+            'clearly visible in the scan, or ask the DCO to register this as '
+            'a template first.');
+      }
+
+      final resolvedCategory = categories.firstWhere(
+        (c) => c['id'] == resolvedCategoryId,
+        orElse: () => const {'name': 'Uncategorized'},
+      );
+      final officeName = resolvedCategory['name'] as String? ?? 'Uncategorized';
+      // officeName stays the bare code (DocumentCode.next matches control
+      // numbers against it) — this is only for text actually shown/saved
+      // for a person to read: the stamped .txt footer and the success
+      // snackbar below.
+      final officeDisplayName = OfficeClusters.displayName(officeName);
+      final documentCode = isRevision
+          ? widget.revisionDocumentCode
+          : await DocumentCode.next(officeName);
+      final revisionNumber = isRevision ? (widget.revisionNumber ?? 2) : 1;
 
       // Retention period now varies per office/category (set in the
       // Office Categories screen) instead of a flat 5 years for every
@@ -1229,6 +1606,60 @@ class _ScannerScreenState extends State<ScannerScreen> {
       String contentType;
       String fileTypeForDb;
 
+      // Auto-fill straight from the matched template — no manual "Open
+      // With" round-trip needed at all: if this office's DCO-registered
+      // template for this document type has its own .docx file with a
+      // `[[CONTENT]]` placeholder (see _fillDocxTemplate above), download
+      // it and drop the scanned text straight into it. Skipped entirely
+      // when the user already attached their own edited file below (that
+      // deliberate final review always wins), or when there's simply
+      // nothing to auto-fill from (no template match, not a .docx, or a
+      // template that hasn't been given a placeholder yet) — in which
+      // case this just stays null and the existing PDF/TXT/JPG export
+      // further down runs exactly as it always has.
+      Uint8List? autoFilledTemplateBytes;
+      // Set only when a matched template's own file ISN'T a .docx (a
+      // .pdf/.doc/.xlsx registered form, say) — there's no auto-fill
+      // for those yet, but that's no reason to throw the match away.
+      // See the fallback right below where uploadBytes is chosen: using
+      // this office's own real, correctly-identified template file
+      // as-is is still far closer to right than silently generating a
+      // disconnected, generic "Scanned Document" page as if nothing had
+      // matched at all — which is exactly what used to happen here,
+      // and is why a scan that clearly WAS recognized as "the other
+      // template" could still end up saved as a blank generic layout.
+      Uint8List? nonDocxTemplateBytes;
+      String? nonDocxTemplateExt;
+      if (_attachedEditedFile == null) {
+        final templateFileUrl = resolvedTemplate['file_url'] as String?;
+        if (templateFileUrl != null && templateFileUrl.isNotEmpty) {
+          final ext = _templateFileExt(
+              templateFileUrl, resolvedTemplate['file_name'] as String?);
+          if (ext == 'docx') {
+            final rawTemplateBytes = await _downloadTemplateBytes(templateFileUrl);
+            if (rawTemplateBytes != null) {
+              // Put the pages back in the document's own real order
+              // (by its printed "Page X of Y" stamp) before filling —
+              // purely local to this save, never touches the live
+              // editor/page strip — so the saved file reads correctly
+              // even when the office scanned its pages out of order.
+              final reordered =
+                  _reorderPagesByPrintedStamp(pages, _textController.text);
+              autoFilledTemplateBytes = _fillDocxTemplate(
+                  rawTemplateBytes,
+                  _bodyOnlyForDocx(reordered?.text ?? _textController.text),
+                  scannedPages: reordered?.pages ?? pages);
+            }
+          } else {
+            final rawTemplateBytes = await _downloadTemplateBytes(templateFileUrl);
+            if (rawTemplateBytes != null) {
+              nonDocxTemplateBytes = rawTemplateBytes;
+              nonDocxTemplateExt = ext;
+            }
+          }
+        }
+      }
+
       // A file brought back from Word/Acrobat/PowerPoint via "Attach
       // Edited File" always wins over the generated scan — the office
       // staff's final, edited version is what should reach the DCO, not
@@ -1247,6 +1678,17 @@ class _ScannerScreenState extends State<ScannerScreen> {
             'SCAN_${DateTime.now().millisecondsSinceEpoch}_${attached.name}';
         contentType = _extContentType(ext);
         fileTypeForDb = ext;
+      } else if (autoFilledTemplateBytes != null) {
+        uploadBytes = autoFilledTemplateBytes;
+        fileName = 'SCAN_${DateTime.now().millisecondsSinceEpoch}.docx';
+        contentType = _extContentType('docx');
+        fileTypeForDb = 'docx';
+      } else if (nonDocxTemplateBytes != null && nonDocxTemplateExt != null) {
+        uploadBytes = nonDocxTemplateBytes;
+        fileName =
+            'SCAN_${DateTime.now().millisecondsSinceEpoch}.$nonDocxTemplateExt';
+        contentType = _extContentType(nonDocxTemplateExt);
+        fileTypeForDb = nonDocxTemplateExt;
       } else if (selectedExportType == 'PDF') {
         uploadBytes = await _generatePDF(
           documentCode: documentCode,
@@ -1254,6 +1696,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
           uploaderName: uploaderName,
           uploaderRole: uploaderRole,
           revisionNumber: revisionNumber,
+          templateFormCode: resolvedTemplate['form_code'] as String?,
+          templateName: resolvedTemplate['name'] as String?,
         );
         fileName = 'SCAN_${DateTime.now().millisecondsSinceEpoch}.pdf';
         contentType = 'application/pdf';
@@ -1263,8 +1707,16 @@ class _ScannerScreenState extends State<ScannerScreen> {
             ? _textController.text
             : 'No text extracted';
         final revSuffix = revisionNumber > 1 ? ' · Rev $revisionNumber' : '';
+        final templateLabel = [
+          if ((resolvedTemplate['form_code'] as String?)?.isNotEmpty == true)
+            resolvedTemplate['form_code'],
+          if ((resolvedTemplate['name'] as String?)?.isNotEmpty == true)
+            resolvedTemplate['name'],
+        ].join(' · ');
         final stampedText = documentCode != null
-            ? '$textBody\n\n---\nDocument Control No.: $documentCode$revSuffix\nOffice: $officeName\nUploaded by: $uploaderName${uploaderRole.isNotEmpty ? ' ($uploaderRole)' : ''}'
+            ? '$textBody\n\n---\nDocument Control No.: $documentCode$revSuffix\nOffice: $officeDisplayName'
+                '${templateLabel.isNotEmpty ? '\nDocument Type: $templateLabel' : ''}'
+                '\nUploaded by: $uploaderName${uploaderRole.isNotEmpty ? ' ($uploaderRole)' : ''}'
             : textBody;
         uploadBytes = Uint8List.fromList(stampedText.codeUnits);
         fileName = 'SCAN_${DateTime.now().millisecondsSinceEpoch}.txt';
@@ -1322,17 +1774,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final detectedTypeName = resolvedTemplate['name'] as String?;
       final matchedByCode = !isRevision && classification.isCodeMatch;
       _showSnack(
-        detectedTypeName != null
-            ? (matchedByCode
-                ? 'Uploaded to $officeName · Matched by code '
-                    '${classification.matchedCode} · Type: $detectedTypeName'
-                : 'Uploaded to $officeName · Detected type: $detectedTypeName')
-            : matchedByCode
-                ? 'Uploaded to $officeName · Matched by code '
-                    '${classification.matchedCode}'
-                : wasAttachedFile
-                    ? 'Uploaded your edited file!'
-                    : 'Uploaded as $selectedExportType!',
+        autoFilledTemplateBytes != null
+            ? 'Auto-filled "${detectedTypeName ?? 'registered template'}" '
+                'with your scanned text and uploaded it to $officeDisplayName!'
+            : detectedTypeName != null
+                ? (matchedByCode
+                    ? 'Uploaded to $officeDisplayName · Matched by code '
+                        '${classification.matchedCode} · Type: $detectedTypeName'
+                    : 'Uploaded to $officeDisplayName · Detected type: $detectedTypeName')
+                : matchedByCode
+                    ? 'Uploaded to $officeDisplayName · Matched by code '
+                        '${classification.matchedCode}'
+                    : wasAttachedFile
+                        ? 'Uploaded your edited file!'
+                        : 'Uploaded as $selectedExportType!',
         Colors.green,
       );
     } catch (e) {
@@ -1343,7 +1798,57 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   Future<void> _previewPDF() async {
     try {
-      final pdfBytes = await _generatePDF();
+      // Preview should show what Save would actually produce, not a
+      // disconnected generic reflow — that's the read-only template
+      // lookup Save uses (no document number is issued here — that's a
+      // real atomic sequence and Preview shouldn't burn one just to
+      // render a preview). When the match has its own registered file:
+      //   - a matched .docx template gets auto-filled exactly like Save
+      //     does, then opened in Word — there's no way to render a
+      //     .docx inside the system print-preview sheet, so "preview"
+      //     for a Word template means opening the real, filled-in thing;
+      //   - a matched .pdf template's own file is fed straight into the
+      //     system print-preview sheet (unfilled — there's no
+      //     [[CONTENT]] merge for PDFs), still the actual registered
+      //     form rather than a generic page;
+      //   - anything else (no match, a download failure, other file
+      //     types) falls back to the generic PDF, same as before —
+      //     still stamped with the matched template's name/code when
+      //     there is one.
+      final matchedTemplate = _matchTemplateForCurrentScan();
+      final templateFileUrl = matchedTemplate?['file_url'] as String?;
+      if (templateFileUrl != null && templateFileUrl.isNotEmpty) {
+        final ext = _templateFileExt(
+            templateFileUrl, matchedTemplate!['file_name'] as String?);
+        if (ext == 'docx') {
+          final opened = await _openTemplateFileExternally(
+            templateFileUrl,
+            matchedTemplate['file_name'] as String?,
+            matchedTemplate['name'] as String?,
+          );
+          if (opened) return;
+          // Download/open failed — fall through to the generic PDF below
+          // instead of leaving the user with nothing.
+        } else if (ext == 'pdf') {
+          final rawBytes = await _downloadTemplateBytes(templateFileUrl);
+          if (rawBytes != null) {
+            await Printing.layoutPdf(onLayout: (format) async => rawBytes);
+            return;
+          }
+        }
+      }
+
+      final previewCategoryId =
+          hasFixedOffice ? _myOfficeCategoryId : selectedCategoryId;
+      final previewCategory = previewCategoryId != null
+          ? categories.firstWhere((c) => c['id'] == previewCategoryId,
+              orElse: () => const {})
+          : const {};
+      final pdfBytes = await _generatePDF(
+        officeName: previewCategory['name'] as String?,
+        templateFormCode: matchedTemplate?['form_code'] as String?,
+        templateName: matchedTemplate?['name'] as String?,
+      );
       await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
     } catch (e) {
       _showSnack('Preview error: $e', Colors.red);
@@ -1406,13 +1911,1090 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
   }
 
-  // "Open With..." — generates the export exactly as Save would (same
-  // PDF/TXT/JPG bytes), writes it to a temp file, then asks the OS to
-  // open it with whatever app the phone has for that file type — Word,
-  // Acrobat, an image editor, PowerPoint, etc. Editing happens entirely
-  // inside that external app; this screen has no way to know when the
-  // user is done there. To bring the finished result back in, the user
-  // picks it with "Attach Edited File" below once they've saved it.
+  // Plain GET over dart:io's HttpClient, consolidated into one Uint8List.
+  // Deliberately NOT using Flutter's consolidateHttpClientResponseBytes
+  // helper — that one isn't a reliable public export of
+  // package:flutter/services.dart across Flutter versions, which is
+  // exactly what failed to compile the first time this was tried here.
+  // A plain BytesBuilder over the response stream needs nothing beyond
+  // dart:io/dart:typed_data, both already imported above. Returns null
+  // (never throws) on any failure — a bad URL, no connection, a
+  // non-200 response, etc.
+  Future<Uint8List?> _downloadBytes(String url) async {
+    try {
+      final request = await HttpClient().getUrl(Uri.parse(url));
+      final response = await request.close();
+      if (response.statusCode != 200) return null;
+      final bytesBuilder = BytesBuilder(copy: false);
+      await for (final chunk in response) {
+        bytesBuilder.add(chunk);
+      }
+      return bytesBuilder.toBytes();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Same as [_downloadBytes], but for a matched REGISTERED template's
+  // own file specifically — reused by every call site that fetches one
+  // (preview/"Open With", the real Save, and classification's own
+  // lookups), via [_templateByteCache] keyed by the template's storage
+  // URL, so scanning one office form doesn't re-download that same
+  // template's file over the network two or three times in a row. A
+  // failed download is never cached — the next call simply tries again.
+  Future<Uint8List?> _downloadTemplateBytes(String url) async {
+    final cached = _templateByteCache[url];
+    if (cached != null) return cached;
+    final bytes = await _downloadBytes(url);
+    if (bytes != null) _templateByteCache[url] = bytes;
+    return bytes;
+  }
+
+  // A template's own file extension, preferring its stored file_name
+  // (set at registration time — see manage_templates_screen.dart) and
+  // falling back to whatever the storage URL itself ends in.
+  String _templateFileExt(String fileUrl, String? fileName) {
+    final nameExt = (fileName != null && fileName.contains('.'))
+        ? fileName.split('.').last
+        : null;
+    final urlExt = Uri.parse(fileUrl).path.contains('.')
+        ? Uri.parse(fileUrl).path.split('.').last
+        : null;
+    return (nameExt ?? urlExt ?? 'pdf').toLowerCase();
+  }
+
+  // Auto-fills a REGISTERED .docx template with this scan's recognized
+  // text — fully automatically, with nothing for the DCO to set up and
+  // nothing for the user to retype. Two cases:
+  //
+  //   1. The template HAS a `[[CONTENT]]` placeholder paragraph
+  //      somewhere in its body (see _docxContentPlaceholder above, and
+  //      the hint shown when uploading a template in
+  //      manage_templates_screen.dart) — that one paragraph is replaced
+  //      with one new paragraph per line of [scannedText], reusing its
+  //      own formatting so the filled-in content keeps looking like it
+  //      belongs there. Everything else in the template is untouched.
+  //   2. The template has NO placeholder — true for most of this
+  //      campus's real, already-registered templates, which all
+  //      predate the placeholder convention. Rather than leaving the
+  //      scan untranscribed, every line [scannedText] recognized (the
+  //      same lines, dots, and bullets read off the physical page, in
+  //      the same order) is appended as a new "— Scanned Content —"
+  //      section at the end of the template's own content. The DCO
+  //      never has to open Word and mark anything first.
+  //
+  // A .docx is just a zip of XML files, so this unzips it (package
+  // archive), edits word/document.xml as a real XML tree (package xml —
+  // not a blind string replace, since Word freely splits one visible
+  // phrase across several <w:t> runs), then rezips it.
+  //
+  // [scannedPages], when given, is the office's own photographed pages
+  // (the same bytes shown in the page strip up top) — appended, each on
+  // its own new page, AFTER the transcribed text above, so the saved
+  // file is the completed official form, a full transcript of what was
+  // on the paper, AND a visual copy of the real paper, all in one file.
+  // Purely additive: with no pages (the default), this skips that part.
+  //
+  // Returns null (never throws) only when [templateBytes] isn't a
+  // valid .docx — callers should treat null as "couldn't touch this
+  // file at all" and fall back to the blank template (or the old
+  // generic export) instead.
+  //
+  // BISU's official forms all share one masthead on every page —
+  // "Republic of the Philippines", the university name and address, an
+  // "Office of the ___" line, and the "Balance | Integrity |
+  // Stewardship | Uprightness" tagline — followed by that page's own
+  // title (e.g. "TRAINING ACTIVITY DESIGN"), and end with the same
+  // printed footer stamp ("F-ADF-HRM-015 | Rev. 2 | ... | Page X of
+  // Y"). All of that is already on the uploaded template itself, so
+  // re-transcribing it off the photo only duplicates it in the filled
+  // document — and the small seal/ISO badge graphics that sit inside
+  // that header band are usually what turns into OCR gibberish (e.g.
+  // "TONRhotedon", "ACONc PIRIPHAS").
+  //
+  // This crops that masthead (and the page's own already-templated
+  // title, and the footer stamp) off a COPY of the recognized text,
+  // used only for what gets appended into the "— Scanned Content —"
+  // section below. It must never touch [_textController.text] /
+  // [pageTexts] themselves — those stay the full, untouched OCR
+  // output, because ClassificationRules.classifyDocument reads that
+  // same footer stamp to match the scan to a template in the first
+  // place; cropping it at the source broke matching entirely. This
+  // works line-by-line (not by OCR bounding box) so it can run here,
+  // safely downstream of classification, on each page's text in turn
+  // (pages are joined with the "Page Break" separator used throughout
+  // this screen). A page with no masthead line found (e.g. a plain
+  // continuation page) is kept exactly as recognized.
+  // Plain edit-distance between two strings — used below so a one- or
+  // two-letter OCR slip ("Itegrity" for "Integrity", "IAGONG" for
+  // "BAGONG") still counts as a match on the landmark word, instead of
+  // silently missing it the way an exact substring check would.
+  static int _editDistance(String a, String b) {
+    final m = a.length, n = b.length;
+    final dp = List.generate(m + 1, (_) => List<int>.filled(n + 1, 0));
+    for (var i = 0; i <= m; i++) dp[i][0] = i;
+    for (var j = 0; j <= n; j++) dp[0][j] = j;
+    for (var i = 1; i <= m; i++) {
+      for (var j = 1; j <= n; j++) {
+        final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+        final deletion = dp[i - 1][j] + 1;
+        final insertion = dp[i][j - 1] + 1;
+        final substitution = dp[i - 1][j - 1] + cost;
+        dp[i][j] = [deletion, insertion, substitution].reduce(
+            (x, y) => x < y ? x : y);
+      }
+    }
+    return dp[m][n];
+  }
+
+  // True if any word in [text] is within [maxDistance] edits of
+  // [target] (both compared upper-case). Skips words whose length is
+  // wildly different from the target first, purely so this stays fast
+  // on a full page of text.
+  static bool _fuzzyContainsWord(String text, String target, int maxDistance) {
+    final upperTarget = target.toUpperCase();
+    for (final word in text.split(RegExp(r'[^A-Za-z]+'))) {
+      if (word.isEmpty) continue;
+      if ((word.length - upperTarget.length).abs() > maxDistance + 1) continue;
+      if (_editDistance(word.toUpperCase(), upperTarget) <= maxDistance) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  String _bodyOnlyForDocx(String fullText) {
+    const separator = '\n\n─────── Page Break ───────\n\n';
+    bool isFooterStamp(String line) {
+      final hasRev =
+          RegExp(r'\bRev\.?\s*\d', caseSensitive: false).hasMatch(line);
+      final hasPageOf = RegExp(r'\bPage\s*\d+\s*of\s*\d+', caseSensitive: false)
+          .hasMatch(line);
+      return hasRev && hasPageOf;
+    }
+
+    // The small seal/certification badges printed in the header of
+    // every BISU form — the "Bagong Pilipinas" logo and the
+    // "Management System ISO 9001:2015 / TÜV Rheinland CERTIFIED"
+    // rosette — are graphics, not real text, but OCR still tries to
+    // read the tiny print inside them and is almost always wrong
+    // ("TÜVAhointand", "1S0 8001:2016", "BAGONG PILIPINNAS"...).
+    // Unlike the masthead block above, ML Kit doesn't reliably return
+    // these in top-to-bottom order, so they can surface anywhere in
+    // the recognized text, not just at the very top of a page — this
+    // catches the ones that still read as clearly badge-shaped
+    // wherever they land, rather than only as a prefix.
+    bool isBadgeNoise(String rawLine) {
+      final deUmlaut = rawLine.replaceAll(RegExp('[ÜŰüű]'), 'U');
+      final normalized =
+          deUmlaut.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+      if (normalized.isEmpty) return false;
+      if (normalized.contains('TUV')) return true;
+      // Fuzzy, not an exact substring check — OCR mangles this badly
+      // and inconsistently from one scan to the next ("IAGONG
+      // PILIPIPIAS", "BAGONG PILIPINNAS").
+      if (_fuzzyContainsWord(rawLine, 'BAGONG', 2) &&
+          _fuzzyContainsWord(rawLine, 'PILIPINAS', 3)) {
+        return true;
+      }
+      if (_fuzzyContainsWord(rawLine, 'CERTIFIED', 2) &&
+          rawLine.trim().length <= 14) {
+        return true;
+      }
+      // "ISO 9001:2015" reads as wildly different letters/digits scan
+      // to scan ("1S0 8001:2016", "1SO 90012016", "180 3001:2016") —
+      // what stays stable is the SHAPE: a short alnum tag immediately
+      // followed by one or two digit groups, optionally colon- or
+      // dot-separated, nothing else on the line.
+      if (RegExp(r'^[A-Za-z0-9]{2,4}\s*\d{3,4}[:.]?\d{2,4}$')
+          .hasMatch(rawLine.trim())) {
+        return true;
+      }
+      return false;
+    }
+
+    final croppedPages = fullText.split(separator).map((page) {
+      final lines = page.split('\n');
+      var taglineIndex = -1;
+      for (var i = 0; i < lines.length; i++) {
+        // Fuzzy — OCR regularly drops or swaps a letter here ("Itegrity"
+        // for "Integrity"), and an exact substring check would simply
+        // never find the tagline on a scan like that.
+        if (_fuzzyContainsWord(lines[i], 'INTEGRITY', 2) &&
+            (_fuzzyContainsWord(lines[i], 'BALANCE', 2) ||
+                _fuzzyContainsWord(lines[i], 'STEWARDSHIP', 3))) {
+          taglineIndex = i;
+          break;
+        }
+      }
+
+      List<String> workingLines;
+      if (taglineIndex == -1) {
+        // No masthead detected on this page (e.g. a plain continuation
+        // page) — keep everything, only the noise filters below apply.
+        workingLines = lines;
+      } else {
+        // ML Kit's RecognizedText.text joins separate text BLOCKS with
+        // a blank line (a single '\n' only separates lines within the
+        // same block) — and the tagline and the page's own title below
+        // it are almost always two different blocks. So the very next
+        // line here is often blank, not the title itself; skip over
+        // that gap before looking for the title, or the title line
+        // below would never get matched and would slip through
+        // uncropped.
+        var startIndex = taglineIndex + 1;
+        while (startIndex < lines.length && lines[startIndex].trim().isEmpty) {
+          startIndex++;
+        }
+        if (startIndex < lines.length &&
+            RegExp(r'^[A-Z0-9\s\-&.,()/]+$')
+                .hasMatch(lines[startIndex].trim())) {
+          startIndex++; // the page's own ALL-CAPS title — already on the template too
+        }
+        workingLines =
+            startIndex >= lines.length ? const [] : lines.sublist(startIndex);
+      }
+
+      final body = workingLines
+          .where((l) => !isFooterStamp(l) && !isBadgeNoise(l))
+          .join('\n');
+      return body.trim().isEmpty ? page : body;
+    });
+
+    return croppedPages.join(separator);
+  }
+
+  // Scanned pages land in [pages]/[pageTexts] in whatever order the
+  // user tapped the shutter in — not necessarily the document's own
+  // reading order (e.g. physical page 3 scanned before physical page
+  // 1). Every BISU form prints a "F-XXX-NNN | Rev. N | date | Page X
+  // of Y" stamp at the bottom of every page, so when EVERY captured
+  // page's recognized text carries one of these stamps, with the same
+  // Y and all of 1..Y present exactly once, this reorders both the
+  // photos and the text to match that real physical order. Returns
+  // null (change nothing) whenever the stamps don't unambiguously
+  // agree — a page missing its footer, a partial subset, two
+  // different documents scanned together, or pages already in order —
+  // all fall back to capture order instead of risking a wrong guess.
+  ({List<Uint8List> pages, String text})? _reorderPagesByPrintedStamp(
+      List<Uint8List> imgPages, String joinedText) {
+    const separator = '\n\n─────── Page Break ───────\n\n';
+    final chunks = joinedText.split(separator);
+    if (imgPages.length < 2 || chunks.length != imgPages.length) return null;
+
+    final stampRe = RegExp(r'Page\s*(\d+)\s*of\s*(\d+)', caseSensitive: false);
+    final pageNumbers = <int>[];
+    int? totalPages;
+    for (final chunk in chunks) {
+      final matches = stampRe.allMatches(chunk).toList();
+      if (matches.isEmpty) return null;
+      // The real footer stamp sits at the very bottom of the page —
+      // trust the LAST match if more than one "X of Y"-shaped phrase
+      // got recognized on that page.
+      final m = matches.last;
+      final pageNum = int.tryParse(m.group(1)!);
+      final total = int.tryParse(m.group(2)!);
+      if (pageNum == null || total == null) return null;
+      totalPages ??= total;
+      if (totalPages != total) return null;
+      pageNumbers.add(pageNum);
+    }
+    if (totalPages != chunks.length) return null;
+    final seen = pageNumbers.toSet();
+    if (seen.length != pageNumbers.length ||
+        !seen.containsAll(List.generate(totalPages!, (i) => i + 1))) {
+      return null;
+    }
+
+    final order = List<int>.generate(chunks.length, (i) => i)
+      ..sort((a, b) => pageNumbers[a].compareTo(pageNumbers[b]));
+    if (List.generate(order.length, (i) => i).every((i) => order[i] == i)) {
+      return null; // already in the right order — nothing to do
+    }
+    return (
+      pages: [for (final i in order) imgPages[i]],
+      text: [for (final i in order) chunks[i]].join(separator),
+    );
+  }
+
+  // A recognized blank-to-fill field inside a REGISTERED .docx
+  // template — e.g. the "Rationale:" caption sitting by itself in a
+  // bordered table cell on BISU's standard forms, with empty space
+  // below it for someone to write or type into. [container] is the
+  // table cell (or the document body, for a template that isn't laid
+  // out in a table) that owns [labelParagraph]; [label] is that
+  // paragraph's own exact text, used to find the same caption again
+  // inside the scanned text. [numeral] is that SAME row's own outline
+  // number read straight off the template ("VI" for the row whose
+  // caption is "Participants:") when the template lays its fields out
+  // with the number in its own column to the left of the caption —
+  // null when there isn't one (not a table row, or no such column).
+  List<({xml.XmlElement container, xml.XmlElement labelParagraph, String label, String? numeral})>
+      _findTemplateFields(xml.XmlDocument xmlDoc) {
+    // A short, single-line caption ending in a colon — "Rationale:",
+    // "Schedule / Venue:", "Budget Allocation:" all match; a full
+    // prose paragraph, or a signature placeholder like
+    // "Date: __________" or "<Name & Signature>", doesn't.
+    final labelShape = RegExp(r'^[A-Za-z][A-Za-z0-9\s/&(),.\-]{1,58}:$');
+    final fields =
+        <({xml.XmlElement container, xml.XmlElement labelParagraph, String label, String? numeral})>[];
+
+    void scan(xml.XmlElement container) {
+      for (final p in container.findElements('w:p')) {
+        final text =
+            p.findAllElements('w:t').map((t) => t.innerText).join().trim();
+        if (text.isEmpty || !labelShape.hasMatch(text)) continue;
+        final numeral = container.name.local == 'tc'
+            ? _rowNumeralFor(container)
+            : null;
+        fields.add((
+          container: container,
+          labelParagraph: p,
+          label: text,
+          numeral: numeral,
+        ));
+      }
+    }
+
+    // Table cells first — most of BISU's forms lay their fields out in
+    // one bordered table — then any plain body paragraphs that aren't
+    // inside a table at all (body.findElements only sees its OWN
+    // direct-child paragraphs, so table-contained ones are never
+    // double-counted here).
+    for (final tc in xmlDoc.findAllElements('w:tc')) {
+      scan(tc);
+    }
+    scan(xmlDoc.findAllElements('w:body').first);
+
+    return fields;
+  }
+
+  // The bare roman-numeral token ("VI", not "VI.") printed in the
+  // table CELL immediately to the left of [cell], within the same row
+  // — the outline-number column BISU's forms put next to every
+  // caption. Returns null when [cell] isn't inside a table row at all,
+  // or no earlier cell in that row holds just a roman numeral.
+  String? _rowNumeralFor(xml.XmlElement cell) {
+    final parent = cell.parent;
+    if (parent is! xml.XmlElement || parent.name.local != 'tr') return null;
+    final cells = parent.findElements('w:tc').toList();
+    final myIndex = cells.indexOf(cell);
+    if (myIndex <= 0) return null;
+    for (var i = myIndex - 1; i >= 0; i--) {
+      final text = cells[i]
+          .findAllElements('w:t')
+          .map((t) => t.innerText)
+          .join()
+          .trim();
+      final m = RegExp(r'^([IVXLCDM]{1,4})\.?$').firstMatch(text);
+      if (m != null) return m.group(1);
+    }
+    return null;
+  }
+
+  // Fixes up a garbled outline numeral IN FRONT of a line the scan
+  // otherwise recognizably matched to one of [fields]' own captions —
+  // e.g. rewrites "DX.     Budget Allocation:" to "IX.     Budget
+  // Allocation:" because the template's own "Budget Allocation:" row
+  // is numbered "IX" — using the template's OWN printed numeral as
+  // ground truth rather than guessing from the garbled letters
+  // themselves. Only ever replaces that one leading token (never the
+  // caption or spacing around it), and only on a line that already
+  // LOOKS like a numbered heading (a short roman-numeral-shaped prefix
+  // followed by a period) — a line with no such prefix at all (OCR
+  // missed or mangled it beyond recognizing it as roman numerals, e.g.
+  // "N." for "IV.") is left exactly as recognized rather than guessed.
+  String _correctHeaderNumerals(
+      String text,
+      List<({xml.XmlElement container, xml.XmlElement labelParagraph, String label, String? numeral})>
+          fields) {
+    final withNumerals = fields.where((f) => f.numeral != null).toList()
+      ..sort((a, b) => b.label.length.compareTo(a.label.length));
+    if (withNumerals.isEmpty) return text;
+
+    final leadingNumeral = RegExp(r'^(\s*)([IVXLCDM]{1,4})(\.\s+)');
+    final lines = text.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      final match = leadingNumeral.firstMatch(lines[i]);
+      if (match == null) continue;
+      final restOfLine = lines[i].substring(match.end);
+      for (final field in withNumerals) {
+        if (_labelMatchLength(restOfLine, field.label) != null) {
+          lines[i] =
+              '${match.group(1)}${field.numeral}${match.group(3)}$restOfLine';
+          break;
+        }
+      }
+    }
+    return lines.join('\n');
+  }
+
+  // How many leading characters of [line] a [label] caption consumes,
+  // or null if [label] doesn't open this line closely enough to count.
+  // Tolerant of two things real scans hit constantly: (1) a short
+  // outline numeral ("VI.", "A.") immediately before the label, since
+  // OCR's row reconstruction merges a printed numeral column and its
+  // label column into one line whenever they sit at the same height on
+  // the page; and (2) the odd dropped/garbled letter in the label
+  // itself, the same way the badge/tagline filters above do.
+  int? _labelMatchLength(String line, String label) {
+    final normalizedLabel = label.trim().toLowerCase();
+    if (normalizedLabel.isEmpty) return null;
+    final normalizedLine = line.toLowerCase();
+    final windowEnd = (normalizedLabel.length + 12).clamp(0, normalizedLine.length);
+    final searchWindow = normalizedLine.substring(0, windowEnd);
+
+    final exactIndex = searchWindow.indexOf(normalizedLabel);
+    if (exactIndex != -1 &&
+        searchWindow.substring(0, exactIndex).trim().length <= 6) {
+      return exactIndex + normalizedLabel.length;
+    }
+
+    final maxDistance = (normalizedLabel.length / 8).ceil().clamp(1, 4);
+    final maxStart = (searchWindow.length - normalizedLabel.length).clamp(0, 8);
+    for (var start = 0; start <= maxStart; start++) {
+      final end = start + normalizedLabel.length;
+      if (end > searchWindow.length) break;
+      if (searchWindow.substring(0, start).trim().length > 6) continue;
+      final slice = searchWindow.substring(start, end);
+      if (_editDistance(slice, normalizedLabel) <= maxDistance) {
+        return end;
+      }
+    }
+    return null;
+  }
+
+  // Walks the (already cropped) scanned text once, assigning each line
+  // to whichever recognized [templateLabels] caption most recently
+  // opened — exactly how a reader would: once "Rationale:" is seen,
+  // every following line belongs to Rationale until the next
+  // recognized caption ("Objectives:") appears. A caption with inline
+  // content on the same line ("Schedule / Venue: September 30, 2026")
+  // captures that remainder immediately instead of waiting for the
+  // next line.
+  Map<String, List<String>> _captureFieldValues(
+      String scannedBody, List<String> templateLabels) {
+    // Longest labels first, so e.g. "Training Evaluation and Final
+    // Outcomes:" is tried before any shorter caption that might
+    // otherwise match the start of that same line.
+    final sortedLabels = [...templateLabels]
+      ..sort((a, b) => b.length.compareTo(a.length));
+
+    // A page with no recognized caption of its own (BISU's signature
+    // block — "PREPARED BY:", "NOTED BY:", "APPROVED BY:" — never ends
+    // in a bare "Label:" the way the content captions above it do)
+    // would otherwise just keep draining into whichever caption came
+    // last, so these stop an in-progress capture outright instead of
+    // letting the names/positions/dates on that page get swept into
+    // e.g. "Training Evaluation and Final Outcomes:".
+    final stopMarkers = RegExp(
+        r'^(PREPARED BY|NOTED BY|RECOMMENDING APPROVAL|APPROVED BY)\b',
+        caseSensitive: false);
+
+    final captured = <String, List<String>>{};
+    String? currentLabel;
+    for (final rawLine in scannedBody.split('\n')) {
+      final line = rawLine.trim();
+      if (line.isEmpty) continue;
+      if (line.replaceAll('─', '').trim().toLowerCase() == 'page break') {
+        continue; // the "─── Page Break ───" marker itself, not content
+      }
+      if (stopMarkers.hasMatch(line)) {
+        currentLabel = null;
+        continue;
+      }
+
+      String? bestLabel;
+      var bestConsumed = -1;
+      for (final label in sortedLabels) {
+        final consumed = _labelMatchLength(rawLine, label);
+        if (consumed != null && consumed > bestConsumed) {
+          bestLabel = label;
+          bestConsumed = consumed;
+        }
+      }
+
+      if (bestLabel != null) {
+        currentLabel = bestLabel;
+        final bucket = captured.putIfAbsent(currentLabel, () => []);
+        final remainder = rawLine.substring(bestConsumed.clamp(0, rawLine.length)).trim();
+        if (remainder.isNotEmpty && bucket.length < 200) bucket.add(remainder);
+        continue;
+      }
+
+      if (currentLabel != null && captured[currentLabel]!.length < 200) {
+        captured[currentLabel]!.add(line);
+      }
+    }
+    return captured;
+  }
+
+  Uint8List? _fillDocxTemplate(
+    Uint8List templateBytes,
+    String scannedText, {
+    List<Uint8List> scannedPages = const [],
+  }) {
+    try {
+      final archive = ZipDecoder().decodeBytes(templateBytes);
+      final docEntry = archive.files.firstWhere(
+        (f) =>
+            f.isFile &&
+            f.name.toLowerCase().endsWith('document.xml') &&
+            !f.name.toLowerCase().contains('.rels'),
+        orElse: () => throw StateError('Not a .docx (no document.xml)'),
+      );
+      final xmlDoc = xml.XmlDocument.parse(utf8.decode(docEntry.content));
+
+      xml.XmlElement? targetParagraph;
+      for (final p in xmlDoc.findAllElements('w:p')) {
+        final text = p.findAllElements('w:t').map((t) => t.innerText).join();
+        if (_docxContentPlaceholder.hasMatch(text)) {
+          targetParagraph = p;
+          break;
+        }
+      }
+
+      // Both bonus steps below only apply on the "no `[[CONTENT]]`
+      // marker" path — that marker is the DCO's own deliberate
+      // override and always wins exactly as it did before either of
+      // these existed.
+      List<({xml.XmlElement container, xml.XmlElement labelParagraph, String label, String? numeral})>
+          templateFields = const [];
+      var correctedScannedText = scannedText;
+      if (targetParagraph == null) {
+        try {
+          templateFields = _findTemplateFields(xmlDoc);
+          if (templateFields.isNotEmpty) {
+            // Fix up garbled outline numerals ("DX." -> "IX.") using
+            // the template's OWN printed numeral as ground truth,
+            // before this text is used for anything else below — both
+            // the "— Scanned Content —" transcript and the field
+            // auto-fill matching read this same corrected copy.
+            correctedScannedText =
+                _correctHeaderNumerals(scannedText, templateFields);
+          }
+        } catch (_) {
+          // Never let a problem here block the fill entirely.
+        }
+      }
+
+      final trimmed = correctedScannedText.trim();
+      final lines = trimmed.isEmpty
+          ? ['(No text was recognized from this scan.)']
+          : trimmed.split('\n');
+
+      // Auto-fill the template's OWN blank fields — e.g. drop the
+      // recognized Rationale text straight under this form's own
+      // "Rationale:" caption — whenever this template is laid out with
+      // recognizable "Label:" captions (see _findTemplateFields). This
+      // is purely ADDITIVE: the full "— Scanned Content —" transcript
+      // still gets appended afterwards exactly as before, so a
+      // template whose captions don't match anything in the scan — or
+      // isn't laid out this way at all — looks exactly like it did
+      // before this was added.
+      if (targetParagraph == null && templateFields.isNotEmpty) {
+        try {
+          final captured = _captureFieldValues(
+              trimmed, [for (final f in templateFields) f.label]);
+          for (final field in templateFields.reversed) {
+            final values = captured[field.label];
+            if (values == null || values.isEmpty) continue;
+            final index =
+                field.container.children.indexOf(field.labelParagraph);
+            if (index == -1) continue;
+            field.container.children.insertAll(
+                index + 1, values.map((v) => _docxTextParagraph(v)));
+          }
+        } catch (_) {
+          // Field auto-fill is a bonus on top of the always-present
+          // "Scanned Content" transcript below — never let a problem
+          // here block the fill entirely.
+        }
+      }
+
+      if (targetParagraph != null && targetParagraph.parent != null) {
+        // `[[CONTENT]]` found — the precise case: drop the recognized
+        // text exactly where the DCO marked it, reusing that
+        // paragraph's own <w:pPr> (alignment, spacing, style) on every
+        // new line so it keeps looking like it belongs in the template.
+        final parent = targetParagraph.parent!;
+        final pPrMatches = targetParagraph.findElements('w:pPr');
+        final pPr = pPrMatches.isEmpty ? null : pPrMatches.first;
+        final newParagraphs =
+            lines.map((line) => _docxTextParagraph(line, pPr: pPr)).toList();
+
+        final index = parent.children.indexOf(targetParagraph);
+        parent.children.insertAll(index, newParagraphs);
+        parent.children.remove(targetParagraph);
+      } else {
+        // No `[[CONTENT]]` marker — the common case for this campus's
+        // existing registered forms, which all predate that convention.
+        // Rather than leaving the scan untranscribed, append EVERY line
+        // the scanner recognized (in order — the same lines, dots, and
+        // bullets the OCR itself saw on the physical page) as a new
+        // section at the end of the template's own content, right
+        // before the trailing <w:sectPr> (which must stay the body's
+        // last child). This is what makes it fully automatic even for
+        // a template nobody has touched: the DCO never has to open
+        // Word and add a marker first — every matched scan just lands
+        // inside the real template, typed out, with nothing for the
+        // user to retype.
+        final body = xmlDoc.findAllElements('w:body').first;
+        final bodyChildren = body.children;
+        final sectPrIndex = bodyChildren.indexWhere(
+            (n) => n is xml.XmlElement && n.name.local == 'sectPr');
+        final appendedText = <xml.XmlElement>[
+          _docxPageBreakHeadingParagraph('— Scanned Content —'),
+          ...lines.map((line) => _docxTextParagraph(line)),
+        ];
+        if (sectPrIndex == -1) {
+          bodyChildren.addAll(appendedText);
+        } else {
+          bodyChildren.insertAll(sectPrIndex, appendedText);
+        }
+      }
+
+      // --- Attach the original scanned photos after the filled content ---
+      //
+      // A .docx embeds an image in three places that all have to agree:
+      // the image bytes themselves (word/media/imageN.jpeg), a
+      // relationship entry (word/_rels/document.xml.rels) that gives
+      // that file an r:id, and the <w:drawing> in document.xml that
+      // references that r:id. All three are built here; none of it
+      // touches the template's OWN existing images (logo, letterhead),
+      // which are simply carried over untouched like every other part
+      // of the zip below.
+      final newMediaFiles = <ArchiveFile>[];
+      String? newRelsXml;
+      bool relsEntryExisted = false;
+      String? newContentTypesXml;
+      bool contentTypesEntryExisted = false;
+
+      if (scannedPages.isNotEmpty) {
+        relsEntryExisted = archive.files.any((f) =>
+            f.isFile && f.name.toLowerCase() == 'word/_rels/document.xml.rels');
+        final relsDoc = relsEntryExisted
+            ? xml.XmlDocument.parse(utf8.decode(archive.files
+                .firstWhere((f) =>
+                    f.name.toLowerCase() == 'word/_rels/document.xml.rels')
+                .content))
+            : xml.XmlDocument.parse(
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/'
+                'package/2006/relationships"></Relationships>');
+        final relationshipsRoot = relsDoc.rootElement;
+
+        // Highest existing numeric rId / media index, so new ones can
+        // never collide with whatever the template's own
+        // logo/letterhead already uses.
+        var maxRid = 0;
+        for (final rel in relationshipsRoot.findElements('Relationship')) {
+          final n = int.tryParse(
+              (rel.getAttribute('Id') ?? '').replaceFirst('rId', ''));
+          if (n != null && n > maxRid) maxRid = n;
+        }
+        var maxImageIndex = 0;
+        for (final f in archive.files) {
+          final m = RegExp(r'word/media/image(\d+)\.', caseSensitive: false)
+              .firstMatch(f.name);
+          if (m != null) {
+            final n = int.tryParse(m.group(1)!);
+            if (n != null && n > maxImageIndex) maxImageIndex = n;
+          }
+        }
+
+        // 6 inches wide (914400 EMU/inch) — fits inside a normal 1"
+        // margin on both US Letter and A4 either way up.
+        const maxWidthEmu = 5486400;
+        final attachedParagraphs = <xml.XmlElement>[
+          _docxPageBreakHeadingParagraph(
+              '— Original Scanned Document (attached below) —'),
+        ];
+
+        for (var i = 0; i < scannedPages.length; i++) {
+          final pageBytes = scannedPages[i];
+          maxRid++;
+          maxImageIndex++;
+          final rId = 'rId$maxRid';
+          final mediaName = 'image$maxImageIndex.jpeg';
+
+          // Attach a resized, recompressed COPY of the photo here, not
+          // the raw camera capture — this is only ever displayed at 6"
+          // wide in the saved file, so embedding a full 12MP capture
+          // (shot at quality 95 for OCR accuracy, often 2-4 MB each) is
+          // pure waste: a typical 4-page scan's saved .docx was coming
+          // out past 10 MB, which is what was making both the upload
+          // (saving a scan) and every later download (opening/sharing
+          // that same file) slow. OCR already ran on the ORIGINAL bytes
+          // earlier in the pipeline, and [pages] itself (the editor's
+          // own page strip, retake, etc.) is never touched here — only
+          // this attached copy is affected.
+          var embeddedBytes = pageBytes;
+          // Keep the photo's own aspect ratio instead of stretching it.
+          var heightEmu = (maxWidthEmu * 1.414).round(); // A4-ish fallback
+          try {
+            final decoded = img.decodeImage(pageBytes);
+            if (decoded != null && decoded.width > 0) {
+              heightEmu =
+                  (maxWidthEmu * decoded.height / decoded.width).round();
+              final resized = decoded.width > 1400
+                  ? img.copyResize(decoded, width: 1400)
+                  : decoded;
+              embeddedBytes =
+                  Uint8List.fromList(img.encodeJpg(resized, quality: 72));
+            }
+          } catch (_) {
+            // Keep the original bytes/ratio — one unreadable page
+            // should never block attaching the rest.
+          }
+
+          newMediaFiles.add(ArchiveFile(
+              'word/media/$mediaName', embeddedBytes.length, embeddedBytes));
+
+          relationshipsRoot.children.add(xml.XmlElement.tag(
+            'Relationship',
+            attributes: [
+              xml.XmlAttribute(xml.XmlName.fromString('Id'), rId),
+              xml.XmlAttribute(
+                xml.XmlName.fromString('Type'),
+                'http://schemas.openxmlformats.org/officeDocument/2006/'
+                'relationships/image',
+              ),
+              xml.XmlAttribute(
+                  xml.XmlName.fromString('Target'), 'media/$mediaName'),
+            ],
+          ));
+
+          attachedParagraphs.add(_docxImageParagraph(
+            rId: rId,
+            name: 'Scanned Page ${i + 1}',
+            docPrId: 1000 + i,
+            widthEmu: maxWidthEmu,
+            heightEmu: heightEmu,
+            pageBreakBefore: true,
+          ));
+        }
+
+        // Insert the attached-pages block at the very end of the body,
+        // but BEFORE a trailing <w:sectPr> — that element has to stay
+        // the body's last child, or Word treats the file as damaged.
+        final body = xmlDoc.findAllElements('w:body').first;
+        final bodyChildren = body.children;
+        final sectPrIndex = bodyChildren.indexWhere(
+            (n) => n is xml.XmlElement && n.name.local == 'sectPr');
+        if (sectPrIndex == -1) {
+          bodyChildren.addAll(attachedParagraphs);
+        } else {
+          bodyChildren.insertAll(sectPrIndex, attachedParagraphs);
+        }
+
+        newRelsXml = relsDoc.toXmlString();
+
+        // [Content_Types].xml has to declare the "jpeg" extension or
+        // Word won't know what to do with the embedded bytes — most
+        // real templates already do (any existing logo image), but a
+        // plain text-only template might not.
+        contentTypesEntryExisted = archive.files
+            .any((f) => f.isFile && f.name == '[Content_Types].xml');
+        if (contentTypesEntryExisted) {
+          final ctEntry = archive.files
+              .firstWhere((f) => f.name == '[Content_Types].xml');
+          final ctDoc = xml.XmlDocument.parse(utf8.decode(ctEntry.content));
+          final hasJpeg = ctDoc.rootElement
+              .findElements('Default')
+              .any((d) => (d.getAttribute('Extension') ?? '').toLowerCase() ==
+                  'jpeg');
+          if (!hasJpeg) {
+            ctDoc.rootElement.children.add(xml.XmlElement.tag(
+              'Default',
+              attributes: [
+                xml.XmlAttribute(
+                    xml.XmlName.fromString('Extension'), 'jpeg'),
+                xml.XmlAttribute(
+                    xml.XmlName.fromString('ContentType'), 'image/jpeg'),
+              ],
+            ));
+            newContentTypesXml = ctDoc.toXmlString();
+          }
+        }
+      }
+
+      final newDocBytes =
+          Uint8List.fromList(utf8.encode(xmlDoc.toXmlString()));
+
+      // Rebuild the zip rather than mutating the decoded Archive in
+      // place — ArchiveFile has no content setter. Every OTHER entry
+      // (styles, theme, existing media, relationships...) is carried
+      // over byte-for-byte and re-added under its own original name, so
+      // nothing about the template's look, images, or structure changes
+      // beyond what's explicitly rebuilt above.
+      final newArchive = Archive();
+      for (final f in archive.files) {
+        if (!f.isFile) continue;
+        if (identical(f, docEntry)) {
+          newArchive.addFile(
+              ArchiveFile(f.name, newDocBytes.length, newDocBytes));
+        } else if (relsEntryExisted &&
+            newRelsXml != null &&
+            f.name.toLowerCase() == 'word/_rels/document.xml.rels') {
+          final bytes = Uint8List.fromList(utf8.encode(newRelsXml));
+          newArchive.addFile(ArchiveFile(f.name, bytes.length, bytes));
+        } else if (contentTypesEntryExisted &&
+            newContentTypesXml != null &&
+            f.name == '[Content_Types].xml') {
+          final bytes = Uint8List.fromList(utf8.encode(newContentTypesXml));
+          newArchive.addFile(ArchiveFile(f.name, bytes.length, bytes));
+        } else {
+          newArchive.addFile(ArchiveFile(f.name, f.size, f.content));
+        }
+      }
+      // A template with NO pre-existing relationships file at all (rare
+      // — means it has zero images/hyperlinks of its own) needs one
+      // added fresh, since the loop above only ever REPLACES an entry
+      // that was already there.
+      if (scannedPages.isNotEmpty && !relsEntryExisted && newRelsXml != null) {
+        final bytes = Uint8List.fromList(utf8.encode(newRelsXml));
+        newArchive.addFile(ArchiveFile(
+            'word/_rels/document.xml.rels', bytes.length, bytes));
+      }
+      for (final media in newMediaFiles) {
+        newArchive.addFile(media);
+      }
+      return ZipEncoder().encodeBytes(newArchive);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // One line of recognized scan text as its own Word paragraph,
+  // optionally carrying over an existing paragraph's <w:pPr> (used only
+  // when replacing a `[[CONTENT]]` placeholder, so the filled line
+  // keeps that paragraph's alignment/spacing/style) — the no-
+  // placeholder append path calls this with no [pPr], which just takes
+  // whatever the template's default paragraph style is.
+  xml.XmlElement _docxTextParagraph(String line, {xml.XmlElement? pPr}) {
+    return xml.XmlElement.tag('w:p', children: [
+      if (pPr != null) pPr.copy(),
+      xml.XmlElement.tag('w:r', children: [
+        xml.XmlElement.tag(
+          'w:t',
+          attributes: [
+            xml.XmlAttribute(xml.XmlName.fromString('xml:space'), 'preserve'),
+          ],
+          children: [xml.XmlText(line)],
+        ),
+      ]),
+    ]);
+  }
+
+  // A short italic heading ("— Original Scanned Document (attached
+  // below) —") on its own page, marking where the template's own
+  // content ends and the attached scan photos begin — without it, a
+  // reader flipping through the saved file would have no indication
+  // the trailing pages are the original paper, not more of the form.
+  xml.XmlElement _docxPageBreakHeadingParagraph(String text) {
+    return xml.XmlElement.tag('w:p', children: [
+      xml.XmlElement.tag('w:r', children: [
+        xml.XmlElement.tag('w:br',
+            attributes: [xml.XmlAttribute(xml.XmlName.fromString('w:type'), 'page')]),
+      ]),
+      xml.XmlElement.tag('w:r', children: [
+        xml.XmlElement.tag('w:rPr', children: [
+          xml.XmlElement.tag('w:b'),
+          xml.XmlElement.tag('w:i'),
+        ]),
+        xml.XmlElement.tag('w:t', children: [xml.XmlText(text)]),
+      ]),
+    ]);
+  }
+
+  // One embedded scanned photo, inline, sized to [widthEmu]x[heightEmu]
+  // EMU (914400 EMU per inch) while preserving its real aspect ratio —
+  // see the OOXML DrawingML spec for why a <w:drawing> needs all of
+  // wp:inline/a:graphic/pic:pic nested like this; every namespace it
+  // needs (wp/a/pic/r) is declared right on the element that first uses
+  // it, so this is self-contained even in a template whose own
+  // document.xml never declared them (a plain text-only template has no
+  // reason to).
+  xml.XmlElement _docxImageParagraph({
+    required String rId,
+    required String name,
+    required int docPrId,
+    required int widthEmu,
+    required int heightEmu,
+    bool pageBreakBefore = false,
+  }) {
+    final drawing = xml.XmlElement.tag('w:drawing', children: [
+      xml.XmlElement.tag('wp:inline', attributes: [
+        xml.XmlAttribute(
+          xml.XmlName.fromString('xmlns:wp'),
+          'http://schemas.openxmlformats.org/drawingml/2006/'
+          'wordprocessingDrawing',
+        ),
+        xml.XmlAttribute(xml.XmlName.fromString('distT'), '0'),
+        xml.XmlAttribute(xml.XmlName.fromString('distB'), '0'),
+        xml.XmlAttribute(xml.XmlName.fromString('distL'), '0'),
+        xml.XmlAttribute(xml.XmlName.fromString('distR'), '0'),
+      ], children: [
+        xml.XmlElement.tag('wp:extent', attributes: [
+          xml.XmlAttribute(xml.XmlName.fromString('cx'), '$widthEmu'),
+          xml.XmlAttribute(xml.XmlName.fromString('cy'), '$heightEmu'),
+        ]),
+        xml.XmlElement.tag('wp:docPr', attributes: [
+          xml.XmlAttribute(xml.XmlName.fromString('id'), '$docPrId'),
+          xml.XmlAttribute(xml.XmlName.fromString('name'), name),
+        ]),
+        xml.XmlElement.tag('a:graphic', attributes: [
+          xml.XmlAttribute(
+            xml.XmlName.fromString('xmlns:a'),
+            'http://schemas.openxmlformats.org/drawingml/2006/main',
+          ),
+        ], children: [
+          xml.XmlElement.tag('a:graphicData', attributes: [
+            xml.XmlAttribute(
+              xml.XmlName.fromString('uri'),
+              'http://schemas.openxmlformats.org/drawingml/2006/picture',
+            ),
+          ], children: [
+            xml.XmlElement.tag('pic:pic', attributes: [
+              xml.XmlAttribute(
+                xml.XmlName.fromString('xmlns:pic'),
+                'http://schemas.openxmlformats.org/drawingml/2006/picture',
+              ),
+            ], children: [
+              xml.XmlElement.tag('pic:nvPicPr', children: [
+                xml.XmlElement.tag('pic:cNvPr', attributes: [
+                  xml.XmlAttribute(xml.XmlName.fromString('id'), '$docPrId'),
+                  xml.XmlAttribute(xml.XmlName.fromString('name'), name),
+                ]),
+                xml.XmlElement.tag('pic:cNvPicPr'),
+              ]),
+              xml.XmlElement.tag('pic:blipFill', children: [
+                xml.XmlElement.tag('a:blip', attributes: [
+                  xml.XmlAttribute(
+                    xml.XmlName.fromString('xmlns:r'),
+                    'http://schemas.openxmlformats.org/officeDocument/2006/'
+                    'relationships',
+                  ),
+                  xml.XmlAttribute(xml.XmlName.fromString('r:embed'), rId),
+                ]),
+                xml.XmlElement.tag('a:stretch',
+                    children: [xml.XmlElement.tag('a:fillRect')]),
+              ]),
+              xml.XmlElement.tag('pic:spPr', children: [
+                xml.XmlElement.tag('a:xfrm', children: [
+                  xml.XmlElement.tag('a:off', attributes: [
+                    xml.XmlAttribute(xml.XmlName.fromString('x'), '0'),
+                    xml.XmlAttribute(xml.XmlName.fromString('y'), '0'),
+                  ]),
+                  xml.XmlElement.tag('a:ext', attributes: [
+                    xml.XmlAttribute(
+                        xml.XmlName.fromString('cx'), '$widthEmu'),
+                    xml.XmlAttribute(
+                        xml.XmlName.fromString('cy'), '$heightEmu'),
+                  ]),
+                ]),
+                xml.XmlElement.tag('a:prstGeom', attributes: [
+                  xml.XmlAttribute(xml.XmlName.fromString('prst'), 'rect'),
+                ], children: [
+                  xml.XmlElement.tag('a:avLst'),
+                ]),
+              ]),
+            ]),
+          ]),
+        ]),
+      ]),
+    ]);
+
+    return xml.XmlElement.tag('w:p', children: [
+      if (pageBreakBefore)
+        xml.XmlElement.tag('w:r', children: [
+          xml.XmlElement.tag('w:br', attributes: [
+            xml.XmlAttribute(xml.XmlName.fromString('w:type'), 'page'),
+          ]),
+        ]),
+      xml.XmlElement.tag('w:r', children: [drawing]),
+    ]);
+  }
+
+  // Downloads a REGISTERED template's own reference file (e.g. HRM's
+  // registered "Leave Form" .docx from manage_templates_screen.dart) and
+  // opens it with whatever app the device has for that file type — the
+  // actual official form, not a freshly-generated reflow of the OCR'd
+  // scan text. If it's a .docx with a `[[CONTENT]]` placeholder, the
+  // scanned text is auto-filled into it first (see _fillDocxTemplate)
+  // so what opens is already populated, not blank. Used by
+  // _openScanExternally below when this scan's footer code (or a
+  // keyword match) matches one of this office's registered document
+  // types. Returns true once it's launched an external app for it
+  // (success or "no app found" are both handled and shown to the user
+  // there); false only means the download/open itself failed, so the
+  // caller can fall back to the old generic-export path instead of
+  // leaving the user with nothing.
+  Future<bool> _openTemplateFileExternally(
+      String fileUrl, String? fileName, String? templateName) async {
+    final bytes = await _downloadTemplateBytes(fileUrl);
+    if (bytes == null) return false;
+    try {
+      final ext = _templateFileExt(fileUrl, fileName);
+      final reordered = ext == 'docx'
+          ? _reorderPagesByPrintedStamp(pages, _textController.text)
+          : null;
+      final filled = ext == 'docx'
+          ? _fillDocxTemplate(
+              bytes, _bodyOnlyForDocx(reordered?.text ?? _textController.text),
+              scannedPages: reordered?.pages ?? pages)
+          : null;
+      final finalBytes = filled ?? bytes;
+
+      final tempDir = await getTemporaryDirectory();
+      final safeName = (templateName ?? 'template')
+          .trim()
+          .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+      final tempFile = File(
+          '${tempDir.path}/${safeName}_${DateTime.now().millisecondsSinceEpoch}.$ext');
+      await tempFile.writeAsBytes(finalBytes);
+
+      final result = await OpenFile.open(tempFile.path);
+      if (!mounted) return true;
+      if (result.type != ResultType.done) {
+        _showSnack(
+          'Could not find an app on this device to open a .$ext file '
+          '(${result.message}).',
+          Colors.orange,
+        );
+      } else if (filled != null) {
+        _showSnack(
+          'Opened the registered "${templateName ?? 'template'}" form — '
+          'already filled in with your scanned text. Check it over, save '
+          'if you make changes, then tap "Attach Edited File" to upload.',
+          Colors.blue,
+        );
+      } else {
+        _showSnack(
+          'Opened the registered "${templateName ?? 'template'}" form for '
+          'editing — fill it in there, save, then come back and tap '
+          '"Attach Edited File" to upload your final version.',
+          Colors.blue,
+        );
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // "Open With..." — if this scan matches a registered document type
+  // that has its own reference file on file, that's what gets opened
+  // (see _openTemplateFileExternally above) so editing starts from
+  // BISU's actual official form. Otherwise, falls back to generating
+  // the export exactly as Save would (same PDF/TXT/JPG bytes), writes
+  // it to a temp file, then asks the OS to open it with whatever app
+  // the phone has for that file type — Word, Acrobat, an image editor,
+  // PowerPoint, etc. Editing happens entirely inside that external app;
+  // this screen has no way to know when the user is done there. To
+  // bring the finished result back in, the user picks it with "Attach
+  // Edited File" below once they've saved it.
   Future<void> _openScanExternally() async {
     if (pages.isEmpty) {
       _showSnack('Please scan a document first!', Colors.orange);
@@ -1420,6 +3002,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
     setState(() => _isOpeningExternally = true);
     try {
+      final matchedTemplate = _matchTemplateForCurrentScan();
+      final templateFileUrl = matchedTemplate?['file_url'] as String?;
+      if (templateFileUrl != null && templateFileUrl.isNotEmpty) {
+        final opened = await _openTemplateFileExternally(
+          templateFileUrl,
+          matchedTemplate!['file_name'] as String?,
+          matchedTemplate['name'] as String?,
+        );
+        // Only bail out here on genuine success — a download/open
+        // failure falls through to the generic export below instead of
+        // leaving the user with nothing to open at all.
+        if (opened) return;
+      }
+
       Uint8List bytes;
       String ext;
       if (selectedExportType == 'PDF') {
@@ -1599,6 +3195,23 @@ class _ScannerScreenState extends State<ScannerScreen> {
         final keepAnyway = await _confirmNoTextDetected();
         if (!keepAnyway) {
           _showSnack('Retake discarded — no readable text found', Colors.orange);
+          return;
+        }
+      }
+
+      // Same foreign-office check as a fresh scan (see _processImage)
+      // — a retake can just as easily turn out to be someone else's
+      // document as the original capture could.
+      if (hasFixedOffice) {
+        final detectedCode = DocumentCodeParser.parse(text);
+        final myDivisions = _myOwnDivisions;
+        if (detectedCode != null &&
+            myDivisions.isNotEmpty &&
+            !myDivisions.contains(detectedCode.division)) {
+          final friendlyName = DocumentCodeParser.divisionName(
+              detectedCode.cluster, detectedCode.division);
+          await _showForeignOfficeDialog(
+              friendlyName ?? detectedCode.division, detectedCode.canonical);
           return;
         }
       }
@@ -2817,153 +4430,21 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   ],
                   const SizedBox(height: 18),
 
-                  // Extracted text
-                  _sectionHeader(
-                    '3',
-                    Icons.text_snippet_outlined,
-                    'Extracted Text',
-                    subtitle: 'Editable — correct any OCR mistakes before uploading',
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.edit_rounded,
-                              color: Colors.orange, size: 12),
-                          SizedBox(width: 4),
-                          Text('Review',
-                              style: TextStyle(
-                                  color: Colors.orange,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: const Color(0xFF003087).withValues(alpha: 0.25)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withValues(alpha: 0.06),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        // Text toolbar
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF003087)
-                                .withValues(alpha: 0.04),
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(12),
-                              topRight: Radius.circular(12),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              _styleBtn('B', isBold,
-                                  () => setState(() => isBold = !isBold),
-                                  bold: true),
-                              const SizedBox(width: 4),
-                              _styleBtn('I', isItalic,
-                                  () => setState(
-                                      () => isItalic = !isItalic),
-                                  italic: true),
-                              const SizedBox(width: 4),
-                              _styleBtn('U', isUnderline,
-                                  () => setState(
-                                      () => isUnderline = !isUnderline)),
-                              const SizedBox(width: 8),
-                              ...alignmentOptions.map((a) => Padding(
-                                    padding:
-                                        const EdgeInsets.only(right: 4),
-                                    child: GestureDetector(
-                                      onTap: () => setState(
-                                          () => selectedAlignment = a),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: selectedAlignment == a
-                                              ? const Color(0xFF003087)
-                                              : Colors.transparent,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                        child: Icon(
-                                          a == 'Left'
-                                              ? Icons.format_align_left
-                                              : a == 'Center'
-                                                  ? Icons
-                                                      .format_align_center
-                                                  : a == 'Right'
-                                                      ? Icons
-                                                          .format_align_right
-                                                      : Icons
-                                                          .format_align_justify,
-                                          size: 16,
-                                          color: selectedAlignment == a
-                                              ? Colors.white
-                                              : Colors.grey,
-                                        ),
-                                      ),
-                                    ),
-                                  )),
-                            ],
-                          ),
-                        ),
-                        TextField(
-                          controller: _textController,
-                          maxLines: 8,
-                          style: TextStyle(
-                            fontSize: fontSize,
-                            fontWeight: isBold
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            fontStyle: isItalic
-                                ? FontStyle.italic
-                                : FontStyle.normal,
-                            decoration: isUnderline
-                                ? TextDecoration.underline
-                                : TextDecoration.none,
-                          ),
-                          textAlign:
-                              selectedAlignment == 'Center'
-                                  ? TextAlign.center
-                                  : selectedAlignment == 'Right'
-                                      ? TextAlign.right
-                                      : TextAlign.left,
-                          decoration: InputDecoration(
-                            hintText:
-                                'Extracted text appears here — tap to edit...',
-                            hintStyle: TextStyle(
-                                color: Colors.grey.shade400,
-                                fontSize: 12),
-                            border: InputBorder.none,
-                            contentPadding:
-                                const EdgeInsets.all(14),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  // Extracted Text used to have its own editable section
+                  // here — removed from the UI since the office no
+                  // longer needs to read or correct raw OCR text by
+                  // hand: Preview/Open Externally below already open the
+                  // real matched template (Word, PDF, Excel, whatever
+                  // the DCO registered) instead of a plain-text
+                  // transcript. _textController itself is UNCHANGED and
+                  // still silently holds the scanned text in the
+                  // background — footer-code matching and the [[CONTENT]]
+                  // auto-fill still read from it exactly as before, this
+                  // only hides the manual-correction box nobody was
+                  // using anymore.
 
                   // Export type
-                  _sectionHeader('4', Icons.save_alt_outlined, 'Save As',
+                  _sectionHeader('3', Icons.save_alt_outlined, 'Save As',
                       subtitle: 'Choose the file format for this document'),
                   const SizedBox(height: 10),
                   Row(
@@ -3028,221 +4509,36 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // PDF options - EXPANDED
-                  if (selectedExportType == 'PDF') ...[
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade100),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF003087)
-                                      .withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(Icons.tune,
-                                    color: Color(0xFF003087), size: 16),
-                              ),
-                              const SizedBox(width: 10),
-                              const Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text('PDF Options',
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFF003087))),
-                                    SizedBox(height: 2),
-                                    Text('Formatting applied to the exported file',
-                                        style: TextStyle(
-                                            fontSize: 10.5,
-                                            color: Color(0xFF8A93A6))),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          Divider(color: Colors.grey.shade200, height: 1),
-                          const SizedBox(height: 14),
-
-                          // Row 1: Font + Page Size
-                          Row(
-                            children: [
-                              Expanded(child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _optionLabel('Font Family'),
-                                  _dropdown(
-                                      value: selectedFont,
-                                      items: fontOptions,
-                                      onChanged: (v) => setState(
-                                          () => selectedFont = v!)),
-                                ],
-                              )),
-                              const SizedBox(width: 12),
-                              Expanded(child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _optionLabel('Page Size'),
-                                  _dropdown(
-                                      value: selectedPageSize,
-                                      items: pageSizeOptions,
-                                      onChanged: (v) => setState(
-                                          () => selectedPageSize = v!)),
-                                ],
-                              )),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Row 2: Orientation + Margin
-                          Row(
-                            children: [
-                              Expanded(child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _optionLabel('Orientation'),
-                                  _dropdown(
-                                      value: selectedOrientation,
-                                      items: orientationOptions,
-                                      onChanged: (v) => setState(
-                                          () => selectedOrientation = v!)),
-                                ],
-                              )),
-                              const SizedBox(width: 12),
-                              Expanded(child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _optionLabel('Margins'),
-                                  _dropdown(
-                                      value: selectedMargin,
-                                      items: marginOptions,
-                                      onChanged: (v) => setState(
-                                          () => selectedMargin = v!)),
-                                ],
-                              )),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Custom margin fields
-                          if (selectedMargin == 'Custom') ...[
-                            _optionLabel('Custom Margins (pt)'),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                Expanded(child: _marginField('Top', _topMarginController)),
-                                const SizedBox(width: 8),
-                                Expanded(child: _marginField('Bottom', _bottomMarginController)),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(child: _marginField('Left', _leftMarginController)),
-                                const SizedBox(width: 8),
-                                Expanded(child: _marginField('Right', _rightMarginController)),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF003087).withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Text(
-                                '1 inch = 72 pt · Normal = 40pt · Narrow = 20pt · Wide = 72pt',
-                                style: TextStyle(fontSize: 9, color: Color(0xFF003087)),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-
-                          // Font size dropdown
-                          _optionLabel('Font Size'),
-                          _dropdown(
-                            value: fontSize.toString(),
-                            items: fontSizeOptions.map((s) => s.toString()).toList(),
-                            onChanged: (v) => setState(
-                                () => fontSize = double.parse(v!)),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Line spacing dropdown
-                          _optionLabel('Line Spacing'),
-                          _dropdown(
-                            value: lineSpacing.toString(),
-                            items: lineSpacingOptions.map((s) => s.toString()).toList(),
-                            onChanged: (v) => setState(
-                                () => lineSpacing = double.parse(v!)),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Toggles
-                          _optionLabel('Options'),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(child: _toggleOption(
-                                'Show Header',
-                                Icons.web_asset_rounded,
-                                showHeader,
-                                () => setState(() => showHeader = !showHeader),
-                              )),
-                              const SizedBox(width: 8),
-                              Expanded(child: _toggleOption(
-                                'Page Numbers',
-                                Icons.format_list_numbered_rounded,
-                                showPageNumbers,
-                                () => setState(() => showPageNumbers = !showPageNumbers),
-                              )),
-                              const SizedBox(width: 8),
-                              Expanded(child: _toggleOption(
-                                'Text Border',
-                                Icons.border_all_rounded,
-                                showBorder,
-                                () => setState(() => showBorder = !showBorder),
-                              )),
-                            ],
-                          ),
-                        ],
-                      ),
+                  // The old "PDF Options" panel (font, page size,
+                  // orientation, margins, header/page-number/border
+                  // toggles) was removed — it only styled the generic
+                  // fallback PDF, which barely matters anymore now that
+                  // Preview/Open Externally show the DCO's own
+                  // registered file (Word, PDF, Excel, whatever was
+                  // actually uploaded) instead. The underlying state
+                  // (selectedFont, showHeader, etc.) still exists and
+                  // still feeds _generatePDF for that rare fallback
+                  // case, just at its sensible defaults, with no UI
+                  // clutter for something nobody needs to tune anymore.
+                  // Preview itself stays, and now always shows — not
+                  // just when "PDF" is the chosen Save As type — since
+                  // it already decides on its own what to actually open.
+                  OutlinedButton.icon(
+                    onPressed: _previewPDF,
+                    icon: const Icon(Icons.preview, size: 18),
+                    label: const Text('Preview PDF'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF003087),
+                      side: const BorderSide(color: Color(0xFF003087)),
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
-                    const SizedBox(height: 12),
-
-                    // Preview button
-                    OutlinedButton.icon(
-                      onPressed: _previewPDF,
-                      icon: const Icon(Icons.preview, size: 18),
-                      label: const Text('Preview PDF'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF003087),
-                        side: const BorderSide(
-                            color: Color(0xFF003087)),
-                        minimumSize: const Size(double.infinity, 48),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                  ),
+                  const SizedBox(height: 12),
 
                   // Round-trip editing — works for any export type (PDF,
-                  // TXT, or the JPG page), not just PDF, so it sits
-                  // outside the "PDF Options" block above.
+                  // TXT, or the JPG page), not just PDF.
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
@@ -3387,7 +4683,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   const SizedBox(height: 16),
 
                   // Category
-                  _sectionHeader('5', Icons.folder_special_outlined,
+                  _sectionHeader('4', Icons.folder_special_outlined,
                       'Office Category',
                       subtitle: isRevision
                           ? 'Locked to the document being revised'
@@ -3456,7 +4752,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               value: null,
                               child: Text('Auto-classify')),
                           ...categories.map((cat) {
-                            final logo = DepartmentLogos.avatar(cat['name'], size: 20);
+                            final logo = DepartmentLogos.avatar(cat['name'],
+                                size: 20, logoUrl: cat['logo_url'] as String?);
                             return DropdownMenuItem(
                               value: cat['id'] as String,
                               child: Row(
@@ -3466,7 +4763,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
                                     const SizedBox(width: 8),
                                   ],
                                   Expanded(
-                                    child: Text(cat['name'],
+                                    child: Text(
+                                        OfficeClusters.displayName(
+                                            cat['name'] as String?),
                                         overflow: TextOverflow.ellipsis),
                                   ),
                                 ],

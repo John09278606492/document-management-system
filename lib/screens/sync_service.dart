@@ -100,6 +100,10 @@ class SyncService {
       case 'png': return 'image/png';
       case 'txt': return 'text/plain';
       case 'docx': return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      case 'doc': return 'application/msword';
+      case 'xlsx': return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      case 'xls': return 'application/vnd.ms-excel';
+      case 'csv': return 'text/csv';
       default: return 'application/octet-stream';
     }
   }

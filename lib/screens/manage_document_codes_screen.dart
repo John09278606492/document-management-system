@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'document_code_parser.dart';
+import 'office_clusters.dart';
 
 /// Lets the Super Admin (DCO) add, rename, or retire the codes the
 /// rule-based classifier reads off a document's footer — WITHOUT
@@ -96,7 +97,9 @@ class _ManageDocumentCodesScreenState extends State<ManageDocumentCodesScreen>
   String? _categoryNameOf(String? id) {
     if (id == null) return null;
     for (final cat in categories) {
-      if (cat['id']?.toString() == id) return cat['name']?.toString();
+      if (cat['id']?.toString() == id) {
+        return OfficeClusters.displayName(cat['name']?.toString());
+      }
     }
     return null;
   }
@@ -343,7 +346,9 @@ class _ManageDocumentCodesScreenState extends State<ManageDocumentCodesScreen>
                         ),
                         ...categories.map((cat) => DropdownMenuItem<String?>(
                               value: cat['id']?.toString(),
-                              child: Text(cat['name'] ?? '',
+                              child: Text(
+                                  OfficeClusters.displayName(
+                                      cat['name'] as String?),
                                   style: const TextStyle(fontSize: 13)),
                             )),
                       ],

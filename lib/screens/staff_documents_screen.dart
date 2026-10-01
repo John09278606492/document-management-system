@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'qr_screen.dart';
+import 'activity_logger.dart';
 
 class StaffDocumentsScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -86,6 +89,129 @@ class _StaffDocumentsScreenState extends State<StaffDocumentsScreen> {
           ),
         );
       }
+    }
+  }
+
+  void _showSnack(String msg, Color color) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      backgroundColor: color,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ));
+  }
+
+  Future<void> _copyLink(String? url) async {
+    if (url == null || url.isEmpty) {
+      _showSnack('No link available for this document', Colors.red);
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: url));
+    _showSnack('Link copied to clipboard', Colors.green);
+  }
+
+  Future<void> _renameDocument(dynamic doc) async {
+    final fullName = (doc['file_name'] ?? '').toString();
+    final hasExt = fullName.contains('.');
+    final ext = hasExt ? '.${fullName.split('.').last}' : '';
+    final baseName =
+        hasExt ? fullName.substring(0, fullName.length - ext.length) : fullName;
+    final controller = TextEditingController(text: baseName);
+
+    final newBaseName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Rename Document'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            suffixText: ext,
+            hintText: 'Document name',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF003087),
+              foregroundColor: Colors.white,
+              shape:
+                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (newBaseName == null || newBaseName.isEmpty) return;
+
+    try {
+      await Supabase.instance.client
+          .from('documents')
+          .update({'file_name': '$newBaseName$ext'}).eq('id', doc['id']);
+      await ActivityLogger.log('Renamed document',
+          documentId: doc['id']?.toString());
+      fetchMyDocuments();
+      _showSnack('Document renamed!', Colors.green);
+    } catch (e) {
+      _showSnack('Error: $e', Colors.red);
+    }
+  }
+
+  void _confirmDelete(String id, String fileName) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_rounded, color: Colors.red, size: 20),
+            SizedBox(width: 8),
+            Text('Delete Document'),
+          ],
+        ),
+        content: Text(
+            'Are you sure you want to delete\n"$fileName"?\nThis cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _deleteDocument(id);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              shape:
+                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteDocument(String id) async {
+    try {
+      await Supabase.instance.client.from('documents').delete().eq('id', id);
+      await ActivityLogger.log('Deleted document', documentId: id);
+      fetchMyDocuments();
+      _showSnack('Document deleted!', Colors.green);
+    } catch (e) {
+      _showSnack('Error: $e', Colors.red);
     }
   }
 
@@ -204,12 +330,49 @@ class _StaffDocumentsScreenState extends State<StaffDocumentsScreen> {
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _sheetAction(Icons.open_in_new_rounded, 'Open File',
-                  const Color(0xFF003087), () {
-                Navigator.pop(context);
-                final url = doc['file_url'];
-                if (url != null) openFile(url);
-              }),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _sheetAction(Icons.open_in_new_rounded, 'Open File',
+                      const Color(0xFF003087), () {
+                    Navigator.pop(context);
+                    final url = doc['file_url'];
+                    if (url != null) openFile(url);
+                  }),
+                  const SizedBox(height: 10),
+                  _sheetAction(Icons.qr_code_rounded, 'Generate QR Code',
+                      const Color(0xFF6A1B9A), () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => QRScreen(
+                          documentId: doc['id'].toString(),
+                          documentName: fileName,
+                          fileUrl: doc['file_url'] ?? '',
+                        ),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 10),
+                  _sheetAction(Icons.link_rounded, 'Copy Link',
+                      const Color(0xFF00838F), () {
+                    Navigator.pop(context);
+                    _copyLink(doc['file_url']);
+                  }),
+                  const SizedBox(height: 10),
+                  _sheetAction(Icons.drive_file_rename_outline_rounded,
+                      'Rename Document', const Color(0xFF003087), () {
+                    Navigator.pop(context);
+                    _renameDocument(doc);
+                  }),
+                  const SizedBox(height: 10),
+                  _sheetAction(Icons.delete_rounded, 'Delete', Colors.red, () {
+                    Navigator.pop(context);
+                    _confirmDelete(doc['id'].toString(), fileName);
+                  }),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
           ],
@@ -276,6 +439,9 @@ class _StaffDocumentsScreenState extends State<StaffDocumentsScreen> {
       case 'pdf': return Icons.picture_as_pdf;
       case 'doc':
       case 'docx': return Icons.description;
+      case 'xls':
+      case 'xlsx':
+      case 'csv': return Icons.table_chart;
       case 'jpg':
       case 'jpeg':
       case 'png': return Icons.image;
@@ -290,6 +456,9 @@ class _StaffDocumentsScreenState extends State<StaffDocumentsScreen> {
       case 'pdf': return Colors.red;
       case 'doc':
       case 'docx': return const Color(0xFF003087);
+      case 'xls':
+      case 'xlsx':
+      case 'csv': return const Color(0xFF0F9D58);
       case 'jpg':
       case 'jpeg':
       case 'png': return const Color(0xFF1B7A3E);
@@ -335,9 +504,20 @@ class _StaffDocumentsScreenState extends State<StaffDocumentsScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 0, 16, 0),
                     child: Row(
                       children: [
+                        // Always shown: pops when pushed as its own
+                        // route (e.g. from the Admin hub's "My
+                        // Documents"), otherwise falls back to onBack
+                        // (jumps to the Home tab) when showing as the
+                        // Staff bottom-nav tab.
                         IconButton(
                           icon: const Icon(Icons.arrow_back, color: Colors.white),
-                          onPressed: () { if (Navigator.canPop(context)) Navigator.pop(context); },
+                          onPressed: () {
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              widget.onBack?.call();
+                            }
+                          },
                         ),
                         ClipOval(
                           child: Image.asset(

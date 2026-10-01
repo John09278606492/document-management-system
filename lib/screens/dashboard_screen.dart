@@ -14,7 +14,6 @@ class _DashboardScreenState extends State<DashboardScreen>
   int totalDocuments = 0;
   int totalUsers = 0;
   int totalCategories = 0;
-  int pendingDocuments = 0;
   int uploadedDocuments = 0;
   int archivedDocuments = 0;
   Map<String, int> categoryStats = {};
@@ -74,8 +73,15 @@ class _DashboardScreenState extends State<DashboardScreen>
         totalDocuments = docList.length;
         totalUsers = List.from(users).length;
         totalCategories = catList.length;
-        pendingDocuments =
-            docList.where((d) => d['status'] == 'pending').length;
+        // Documents only ever have status 'pending' or 'archived' in the
+        // database (see _statusLabel below) — 'pending' just means "filed,
+        // not archived," not "awaiting review." This used to also populate
+        // a separate pendingDocuments count for a second "Pending" bar
+        // below, which duplicated this one number under two different
+        // labels ("Pending" and "Uploaded") and made the status breakdown
+        // look like it had more documents than it really did. Now there's
+        // one count, shown once, with the same non-alarming wording used
+        // everywhere else in the app.
         uploadedDocuments =
             docList.where((d) => d['status'] == 'pending').length;
         archivedDocuments =
@@ -290,14 +296,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                               ),
                               child: Column(
                                 children: [
-                                  _statusBarItem(
-                                    'Pending',
-                                    pendingDocuments,
-                                    totalDocuments,
-                                    const Color(0xFFF57C00),
-                                    Icons.hourglass_empty_rounded,
-                                  ),
-                                  const SizedBox(height: 16),
                                   _statusBarItem(
                                     'Uploaded',
                                     uploadedDocuments,

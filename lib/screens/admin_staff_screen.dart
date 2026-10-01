@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'office_clusters.dart';
 
 class AdminStaffScreen extends StatefulWidget {
   const AdminStaffScreen({super.key});
@@ -47,7 +48,9 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
           .single();
       _myCategoryId = row['category_id']?.toString();
       final cat = row['categories'];
-      _myOfficeName = (cat is Map ? cat['name']?.toString() : null);
+      _myOfficeName = (cat is Map && cat['name'] != null)
+          ? OfficeClusters.displayName(cat['name'].toString())
+          : null;
     } catch (e) {
       debugPrint('Error loading office: $e');
     }
@@ -776,104 +779,153 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                                   ),
                                 ),
 
-                                // Info
+                                // Info. Split into two rows — identity
+                                // on top, actions below — instead of one
+                                // Row cramming the avatar, name/email
+                                // column AND three icon buttons side by
+                                // side. That old layout let the fixed-
+                                // width IconButtons (each with a 48dp
+                                // min tap target) eat so much width that
+                                // the Expanded name/email column got
+                                // squeezed down to a few pixels on a
+                                // real phone, wrapping the text one
+                                // character per line.
                                 Padding(
                                   padding: const EdgeInsets.all(14),
-                                  child: Row(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        width: 46,
-                                        height: 46,
-                                        decoration: BoxDecoration(
-                                          color: const Color(
-                                                  0xFF1B7A3E)
-                                              .withOpacity(0.12),
-                                          borderRadius:
-                                              BorderRadius.circular(
-                                                  14),
-                                          border: Border.all(
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 46,
+                                            height: 46,
+                                            decoration: BoxDecoration(
                                               color: const Color(
                                                       0xFF1B7A3E)
-                                                  .withOpacity(0.3)),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            name[0].toUpperCase(),
-                                            style: const TextStyle(
-                                              color:
-                                                  Color(0xFF1B7A3E),
-                                              fontSize: 18,
-                                              fontWeight:
-                                                  FontWeight.bold,
+                                                  .withOpacity(0.12),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                      14),
+                                              border: Border.all(
+                                                  color: const Color(
+                                                          0xFF1B7A3E)
+                                                      .withOpacity(0.3)),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                name[0].toUpperCase(),
+                                                style: const TextStyle(
+                                                  color:
+                                                      Color(0xFF1B7A3E),
+                                                  fontSize: 18,
+                                                  fontWeight:
+                                                      FontWeight.bold,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment
+                                                      .start,
+                                              children: [
+                                                Text(name,
+                                                    style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontSize: 14,
+                                                      color: Color(
+                                                          0xFF1A1A1A),
+                                                    ),
+                                                    overflow: TextOverflow
+                                                        .ellipsis),
+                                                const SizedBox(height: 2),
+                                                Text(email,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.grey
+                                                          .shade500,
+                                                    ),
+                                                    overflow: TextOverflow
+                                                        .ellipsis),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment
-                                                  .start,
+                                      const SizedBox(height: 8),
+                                      // Actions row, on its own line so
+                                      // it never competes with the name/
+                                      // email column for width. Scrolls
+                                      // horizontally as a last resort on
+                                      // very narrow screens rather than
+                                      // overflowing or squeezing.
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        reverse: true,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Text(name,
-                                                style: const TextStyle(
-                                                  fontWeight:
-                                                      FontWeight.w600,
-                                                  fontSize: 14,
-                                                  color: Color(
-                                                      0xFF1A1A1A),
-                                                )),
-                                            const SizedBox(height: 2),
-                                            Text(email,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.grey
-                                                      .shade500,
-                                                )),
+                                            IconButton(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              icon: const Icon(
+                                                  Icons.lock_reset_rounded,
+                                                  color: Color(0xFF1565C0),
+                                                  size: 20),
+                                              tooltip: 'Reset Password',
+                                              onPressed: () =>
+                                                  _showResetPasswordDialog(
+                                                      staff['id'], name),
+                                            ),
+                                            IconButton(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              icon: Icon(
+                                                isActive
+                                                    ? Icons.block_rounded
+                                                    : Icons
+                                                        .check_circle_outline_rounded,
+                                                color: isActive
+                                                    ? Colors.orange
+                                                    : Colors.green,
+                                                size: 20,
+                                              ),
+                                              tooltip: isActive
+                                                  ? 'Deactivate'
+                                                  : 'Reactivate',
+                                              onPressed: () => isActive
+                                                  ? _confirmDeactivate(
+                                                      staff['id'], name)
+                                                  : _toggleActive(
+                                                      staff['id'],
+                                                      name,
+                                                      false),
+                                            ),
+                                            IconButton(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              icon: const Icon(
+                                                  Icons
+                                                      .delete_outline_rounded,
+                                                  color: Colors.red,
+                                                  size: 20),
+                                              onPressed: () =>
+                                                  _confirmDelete(
+                                                      staff['id'], name),
+                                            ),
                                           ],
                                         ),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(
-                                            Icons.lock_reset_rounded,
-                                            color: Color(0xFF1565C0),
-                                            size: 20),
-                                        tooltip: 'Reset Password',
-                                        onPressed: () =>
-                                            _showResetPasswordDialog(
-                                                staff['id'], name),
-                                      ),
-                                      IconButton(
-                                        icon: Icon(
-                                          isActive
-                                              ? Icons.block_rounded
-                                              : Icons
-                                                  .check_circle_outline_rounded,
-                                          color: isActive
-                                              ? Colors.orange
-                                              : Colors.green,
-                                          size: 20,
-                                        ),
-                                        tooltip: isActive
-                                            ? 'Deactivate'
-                                            : 'Reactivate',
-                                        onPressed: () => isActive
-                                            ? _confirmDeactivate(
-                                                staff['id'], name)
-                                            : _toggleActive(
-                                                staff['id'],
-                                                name,
-                                                false),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(
-                                            Icons.delete_outline_rounded,
-                                            color: Colors.red,
-                                            size: 20),
-                                        onPressed: () =>
-                                            _confirmDelete(
-                                                staff['id'], name),
                                       ),
                                     ],
                                   ),

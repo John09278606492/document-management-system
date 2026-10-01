@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'department_logos.dart';
+import 'office_clusters.dart';
 
 class ManageUsersScreen extends StatefulWidget {
   const ManageUsersScreen({super.key});
@@ -65,7 +66,9 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
 
   String? _officeNameOf(Map<String, dynamic> user) {
     final cat = user['categories'];
-    if (cat is Map && cat['name'] != null) return cat['name'].toString();
+    if (cat is Map && cat['name'] != null) {
+      return OfficeClusters.displayName(cat['name'].toString());
+    }
     return null;
   }
 
@@ -437,13 +440,19 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
                         value: cat['id'] as String,
                         child: Row(
                           children: [
-                            if (DepartmentLogos.avatar(cat['name'], size: 18) !=
+                            if (DepartmentLogos.avatar(cat['name'],
+                                    size: 18,
+                                    logoUrl: cat['logo_url'] as String?) !=
                                 null) ...[
-                              DepartmentLogos.avatar(cat['name'], size: 18)!,
+                              DepartmentLogos.avatar(cat['name'],
+                                  size: 18,
+                                  logoUrl: cat['logo_url'] as String?)!,
                               const SizedBox(width: 8),
                             ],
                             Expanded(
-                              child: Text(cat['name'] ?? '',
+                              child: Text(
+                                  OfficeClusters.displayName(
+                                      cat['name'] as String?),
                                   overflow: TextOverflow.ellipsis),
                             ),
                           ],
@@ -672,14 +681,20 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
                                 child: Row(
                                   children: [
                                     if (DepartmentLogos.avatar(cat['name'],
-                                            size: 18) !=
+                                            size: 18,
+                                            logoUrl:
+                                                cat['logo_url'] as String?) !=
                                         null) ...[
                                       DepartmentLogos.avatar(cat['name'],
-                                          size: 18)!,
+                                          size: 18,
+                                          logoUrl:
+                                              cat['logo_url'] as String?)!,
                                       const SizedBox(width: 8),
                                     ],
                                     Expanded(
-                                      child: Text(cat['name'] ?? '',
+                                      child: Text(
+                                          OfficeClusters.displayName(
+                                              cat['name'] as String?),
                                           overflow: TextOverflow.ellipsis),
                                     ),
                                   ],
@@ -1174,187 +1189,252 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
                                   ),
                                 ),
 
-                                // User info
+                                // User info. Split into two rows —
+                                // identity on top, actions below —
+                                // instead of one Row cramming the
+                                // avatar, name/email column AND four
+                                // icon buttons plus a switch side by
+                                // side. That old single-Row layout let
+                                // the fixed-width controls (switch +
+                                // up to 4 IconButtons, each with a
+                                // 48dp min tap target) eat so much of
+                                // the card's width that the Expanded
+                                // name/email column was squeezed down
+                                // to only a few pixels on a real phone
+                                // — Flutter still wraps a Text in that
+                                // situation, just one character per
+                                // line, which is the vertical-letter
+                                // rendering that was showing up here.
+                                // Giving the identity row its own line
+                                // means it only ever shares width with
+                                // the fixed-size avatar, so it can't be
+                                // squeezed no matter how many action
+                                // buttons a role ends up with.
                                 Padding(
                                   padding:
                                       const EdgeInsets.symmetric(
                                           horizontal: 16,
                                           vertical: 12),
-                                  child: Row(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        width: 46,
-                                        height: 46,
-                                        decoration: BoxDecoration(
-                                          color: color
-                                              .withOpacity(0.12),
-                                          borderRadius:
-                                              BorderRadius.circular(
-                                                  14),
-                                          border: Border.all(
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 46,
+                                            height: 46,
+                                            decoration: BoxDecoration(
                                               color: color
-                                                  .withOpacity(
-                                                      0.3)),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            (user['name'] ??
-                                                    'U')[0]
-                                                .toUpperCase(),
-                                            style: TextStyle(
-                                              color: color,
-                                              fontSize: 18,
-                                              fontWeight:
-                                                  FontWeight.bold,
+                                                  .withOpacity(0.12),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                      14),
+                                              border: Border.all(
+                                                  color: color
+                                                      .withOpacity(
+                                                          0.3)),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                (user['name'] ??
+                                                        'U')[0]
+                                                    .toUpperCase(),
+                                                style: TextStyle(
+                                                  color: color,
+                                                  fontSize: 18,
+                                                  fontWeight:
+                                                      FontWeight.bold,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment
-                                                  .start,
-                                          children: [
-                                            Text(
-                                              user['name'] ??
-                                                  'Unknown',
-                                              style:
-                                                  const TextStyle(
-                                                fontWeight:
-                                                    FontWeight.w600,
-                                                fontSize: 14,
-                                                color: Color(
-                                                    0xFF1A1A1A),
-                                              ),
-                                            ),
-                                            const SizedBox(
-                                                height: 2),
-                                            Text(
-                                              user['email'] ?? '',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey
-                                                    .shade500,
-                                              ),
-                                            ),
-                                            if (_officeNameOf(user) != null) ...[
-                                              const SizedBox(height: 2),
-                                              Row(
-                                                children: [
-                                                  Icon(Icons.business_rounded,
-                                                      size: 10,
-                                                      color: Colors.grey.shade500),
-                                                  const SizedBox(width: 3),
-                                                  Flexible(
-                                                    child: Text(
-                                                      _officeNameOf(user)!,
-                                                      style: TextStyle(
-                                                        fontSize: 10.5,
-                                                        color: Colors.grey.shade600,
-                                                        fontWeight: FontWeight.w600,
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment
+                                                      .start,
+                                              children: [
+                                                Text(
+                                                  user['name'] ??
+                                                      'Unknown',
+                                                  style:
+                                                      const TextStyle(
+                                                    fontWeight:
+                                                        FontWeight.w600,
+                                                    fontSize: 14,
+                                                    color: Color(
+                                                        0xFF1A1A1A),
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow
+                                                          .ellipsis,
+                                                ),
+                                                const SizedBox(
+                                                    height: 2),
+                                                Text(
+                                                  user['email'] ?? '',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey
+                                                        .shade500,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow
+                                                          .ellipsis,
+                                                ),
+                                                if (_officeNameOf(user) != null) ...[
+                                                  const SizedBox(height: 2),
+                                                  Row(
+                                                    children: [
+                                                      Icon(Icons.business_rounded,
+                                                          size: 10,
+                                                          color: Colors.grey.shade500),
+                                                      const SizedBox(width: 3),
+                                                      Flexible(
+                                                        child: Text(
+                                                          _officeNameOf(user)!,
+                                                          style: TextStyle(
+                                                            fontSize: 10.5,
+                                                            color: Colors.grey.shade600,
+                                                            fontWeight: FontWeight.w600,
+                                                          ),
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
                                                       ),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
+                                                    ],
                                                   ),
                                                 ],
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-
-                                      // Retention toggle
-                                      Column(
-                                        children: [
-                                          const Text('🔔',
-                                              style: TextStyle(
-                                                  fontSize: 10)),
-                                          Switch(
-                                            value: hasRetention,
-                                            onChanged: isSuperAdmin
-                                                ? null // Super admin always has it
-                                                : (val) =>
-                                                    _toggleRetention(
-                                                        user['id'],
-                                                        hasRetention),
-                                            activeColor:
-                                                Colors.red,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
+                                              ],
+                                            ),
                                           ),
                                         ],
                                       ),
+                                      const SizedBox(height: 8),
+                                      // Actions row, on its own line so
+                                      // it never competes with the name/
+                                      // email column for width. Scrolls
+                                      // horizontally as a last resort on
+                                      // very narrow screens rather than
+                                      // overflowing or squeezing.
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        reverse: true,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            // Retention toggle
+                                            Column(
+                                              mainAxisSize:
+                                                  MainAxisSize.min,
+                                              children: [
+                                                const Text('🔔',
+                                                    style: TextStyle(
+                                                        fontSize: 10)),
+                                                Switch(
+                                                  value: hasRetention,
+                                                  onChanged: isSuperAdmin
+                                                      ? null // Super admin always has it
+                                                      : (val) =>
+                                                          _toggleRetention(
+                                                              user['id'],
+                                                              hasRetention),
+                                                  activeColor:
+                                                      Colors.red,
+                                                  materialTapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                ),
+                                              ],
+                                            ),
 
-                                      // Set office button — only
-                                      // meaningful for Admin/Staff;
-                                      // Super Admin has no single
-                                      // office.
-                                      if (role != 'super_admin')
-                                        IconButton(
-                                          icon: const Icon(
-                                              Icons.business_rounded,
-                                              color: Color(0xFF003087),
-                                              size: 20),
-                                          tooltip: 'Set Office',
-                                          onPressed: () =>
-                                              _showSetOfficeDialog(user),
+                                            // Set office button — only
+                                            // meaningful for Admin/Staff;
+                                            // Super Admin has no single
+                                            // office.
+                                            if (role != 'super_admin')
+                                              IconButton(
+                                                padding:
+                                                    const EdgeInsets.all(8),
+                                                constraints:
+                                                    const BoxConstraints(),
+                                                icon: const Icon(
+                                                    Icons.business_rounded,
+                                                    color: Color(0xFF003087),
+                                                    size: 20),
+                                                tooltip: 'Set Office',
+                                                onPressed: () =>
+                                                    _showSetOfficeDialog(user),
+                                              ),
+
+                                            // Reset password button
+                                            IconButton(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              icon: const Icon(
+                                                  Icons.lock_reset_rounded,
+                                                  color: Color(0xFF003087),
+                                                  size: 20),
+                                              tooltip: 'Reset Password',
+                                              onPressed: () =>
+                                                  _showResetPasswordDialog(
+                                                      user['id'],
+                                                      user['name'] ??
+                                                          'this user'),
+                                            ),
+
+                                            // Deactivate/reactivate button
+                                            IconButton(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              icon: Icon(
+                                                isActive
+                                                    ? Icons.block_rounded
+                                                    : Icons
+                                                        .check_circle_outline_rounded,
+                                                color: isActive
+                                                    ? Colors.orange
+                                                    : Colors.green,
+                                                size: 20,
+                                              ),
+                                              tooltip: isActive
+                                                  ? 'Deactivate'
+                                                  : 'Reactivate',
+                                              onPressed: () => isActive
+                                                  ? _confirmDeactivate(
+                                                      user['id'],
+                                                      user['name'] ??
+                                                          'this user')
+                                                  : _toggleActive(
+                                                      user['id'],
+                                                      user['name'] ??
+                                                          'this user',
+                                                      false),
+                                            ),
+
+                                            // Delete button
+                                            IconButton(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              icon: const Icon(
+                                                  Icons.delete_outline,
+                                                  color: Colors.red,
+                                                  size: 20),
+                                              onPressed: () =>
+                                                  _confirmDelete(
+                                                      user['id'],
+                                                      user['name'] ??
+                                                          'this user'),
+                                            ),
+                                          ],
                                         ),
-
-                                      // Reset password button
-                                      IconButton(
-                                        icon: const Icon(
-                                            Icons.lock_reset_rounded,
-                                            color: Color(0xFF003087),
-                                            size: 20),
-                                        tooltip: 'Reset Password',
-                                        onPressed: () =>
-                                            _showResetPasswordDialog(
-                                                user['id'],
-                                                user['name'] ??
-                                                    'this user'),
-                                      ),
-
-                                      // Deactivate/reactivate button
-                                      IconButton(
-                                        icon: Icon(
-                                          isActive
-                                              ? Icons.block_rounded
-                                              : Icons
-                                                  .check_circle_outline_rounded,
-                                          color: isActive
-                                              ? Colors.orange
-                                              : Colors.green,
-                                          size: 20,
-                                        ),
-                                        tooltip: isActive
-                                            ? 'Deactivate'
-                                            : 'Reactivate',
-                                        onPressed: () => isActive
-                                            ? _confirmDeactivate(
-                                                user['id'],
-                                                user['name'] ??
-                                                    'this user')
-                                            : _toggleActive(
-                                                user['id'],
-                                                user['name'] ??
-                                                    'this user',
-                                                false),
-                                      ),
-
-                                      // Delete button
-                                      IconButton(
-                                        icon: const Icon(
-                                            Icons.delete_outline,
-                                            color: Colors.red,
-                                            size: 20),
-                                        onPressed: () =>
-                                            _confirmDelete(
-                                                user['id'],
-                                                user['name'] ??
-                                                    'this user'),
                                       ),
                                     ],
                                   ),

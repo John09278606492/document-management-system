@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_screen.dart';
+import 'office_clusters.dart';
 import 'upload_screen.dart';
 import 'scanner_screen.dart';
 import 'dashboard_screen.dart';
@@ -13,13 +16,13 @@ import 'manage_users_screen.dart';
 import 'categories_screen.dart';
 import 'audit_trail_screen.dart';
 import 'admin_staff_screen.dart';
-import 'letterhead_screen.dart';
 import 'activity_logger.dart';
 import 'retention_notifier.dart';
 import 'notifications_screen.dart';
 import 'dco_offices_screen.dart';
 import 'manage_templates_screen.dart';
 import 'manage_document_codes_screen.dart';
+import 'letterhead_screen.dart';
 import 'document_code_parser.dart';
 import 'theme_controller.dart';
 
@@ -35,6 +38,12 @@ class _MainScreenState extends State<MainScreen> {
   String? userRole;
   String? userName;
   String? userEmail;
+  // The office this Admin/Staff account is assigned to (full display
+  // name, e.g. "Human Resource Management" rather than a bare code) —
+  // null for Super Admin, who isn't tied to a single office. Shown on
+  // the profile card in the More tab so an Admin/Staff account always
+  // makes clear which office it represents.
+  String? _officeName;
   bool isLoading = true;
   int _currentIndex = 0;
   List<Map<String, dynamic>> _recentActivity = [];
@@ -64,6 +73,7 @@ class _MainScreenState extends State<MainScreen> {
             .select()
             .eq('id', user.id)
             .single();
+        final categoryId = response['category_id']?.toString();
         setState(() {
           userRole = response['role'];
           userName = response['name'];
@@ -79,6 +89,28 @@ class _MainScreenState extends State<MainScreen> {
           }
           isLoading = false;
         });
+        // Look up the office name separately rather than joining it onto
+        // the query above — Super Admin has no category_id at all, and
+        // this shouldn't block the rest of the profile from loading if
+        // it fails for any reason.
+        if (categoryId != null) {
+          try {
+            final cat = await Supabase.instance.client
+                .from('categories')
+                .select('name')
+                .eq('id', categoryId)
+                .maybeSingle();
+            if (mounted) {
+              setState(() {
+                _officeName =
+                    OfficeClusters.displayName(cat?['name']?.toString());
+              });
+            }
+          } catch (_) {
+            // Leave _officeName null — the profile card just omits the
+            // office line rather than showing an error for this.
+          }
+        }
         _loadStats();
         _loadActivity();
         _checkNotifications();
@@ -166,43 +198,142 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _logout() async {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) {
+        // Local to this dialog's lifetime — toggled via setDialogState
+        // below so the dialog can show a spinner while signing out
+        // without needing any state on MainScreen itself.
+        bool isLoggingOut = false;
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+            title: const Row(
+              children: [
+                Icon(Icons.logout, color: Colors.red, size: 20),
+                SizedBox(width: 8),
+                Text('Logout'),
+              ],
+            ),
+            content: Text(isLoggingOut
+                ? 'Logging you out…'
+                : 'Are you sure you want to logout?'),
+            actions: [
+              TextButton(
+                onPressed: isLoggingOut
+                    ? null
+                    : () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: isLoggingOut
+                    ? null
+                    : () async {
+                        // Show the spinner and keep the dialog open —
+                        // previously it closed immediately and left the
+                        // user staring at the same screen with nothing
+                        // visibly happening while signOut() worked (or
+                        // hung) in the background, which read as "stuck".
+                        setDialogState(() => isLoggingOut = true);
+                        // Log this before signing out — once signed out
+                        // there's no current user id left to attach the
+                        // log entry to. ActivityLogger already swallows
+                        // its own failures, so it never blocks this.
+                        await ActivityLogger.log('Logged out');
+                        try {
+                          // A dropped/weak connection used to leave this
+                          // call hanging forever with no timeout and no
+                          // fallback — that was the actual "stuck on
+                          // logout" bug. On success, main.dart's
+                          // Supabase auth-state listener still handles
+                          // clearing the saved session and navigating to
+                          // AuthScreen the moment `signOut()` fires, via
+                          // pushAndRemoveUntil (wipes the whole nav
+                          // stack, not just the top route).
+                          await Supabase.instance.client.auth
+                              .signOut()
+                              .timeout(const Duration(seconds: 12));
+                        } catch (_) {
+                          // signOut() didn't confirm with the server in
+                          // time, or errored outright (e.g. no
+                          // internet). Don't leave the user stuck —
+                          // end the LOCAL session ourselves and go
+                          // straight to AuthScreen. They'll simply need
+                          // to log in again once back online, same as
+                          // the rest of the app already treats a lost
+                          // connection.
+                          final prefs =
+                              await SharedPreferences.getInstance();
+                          await prefs.setBool('is_logged_in', false);
+                          await prefs.remove('user_id');
+                          await prefs.remove('user_email');
+                          await prefs.remove('user_role');
+                          await prefs.remove('user_name');
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext, rootNavigator: true)
+                                .pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                  builder: (_) => const AuthScreen()),
+                              (route) => false,
+                            );
+                          }
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
+                child: isLoggingOut
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Text('Logout'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // The Home tab is the root of the app — there's no screen "behind" it
+  // to pop back to, so its back arrow (see _buildHeader) asks to close
+  // the app instead of silently doing nothing.
+  void _confirmExitApp() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
-            Icon(Icons.logout, color: Colors.red, size: 20),
+            Icon(Icons.exit_to_app_rounded, color: Color(0xFF003087), size: 20),
             SizedBox(width: 8),
-            Text('Logout'),
+            Text('Exit App'),
           ],
         ),
-        content: const Text('Are you sure you want to logout?'),
+        content: const Text('Are you sure you want to close the app?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              // Log this before signing out — once signed out there's
-              // no current user id left to attach the log entry to.
-              await ActivityLogger.log('Logged out');
-              await Supabase.instance.client.auth.signOut();
-              if (mounted) {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                      builder: (_) => AuthScreen()),
-                );
-              }
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              SystemNavigator.pop();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: const Color(0xFF003087),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Logout'),
+            child: const Text('Exit'),
           ),
         ],
       ),
@@ -244,7 +375,9 @@ class _MainScreenState extends State<MainScreen> {
         // itself is unchanged and still does the actual document
         // listing once a specific office (and Admin/Staff bucket) is
         // picked — see office_members_screen.dart.
-        DcoOfficesScreen(isActive: _currentIndex == 1),
+        DcoOfficesScreen(
+            isActive: _currentIndex == 1,
+            onBack: () => setState(() => _currentIndex = 0)),
         // Template mode: the DCO no longer files actual DOCUMENTS
         // through Upload (that moved to each office's Admin/Staff
         // account — see the 'admin'/else branches below); this tab now
@@ -257,7 +390,8 @@ class _MainScreenState extends State<MainScreen> {
           onBack: () => setState(() => _currentIndex = 0),
           isTemplateMode: true,
         ),
-        const ManageTemplatesScreen(),
+        ManageTemplatesScreen(
+            onBack: () => setState(() => _currentIndex = 0)),
         _buildMoreScreen(),
       ];
     } else if (userRole == 'admin') {
@@ -428,6 +562,12 @@ class _MainScreenState extends State<MainScreen> {
         if (didPop) return;
         if (_currentIndex != 0) {
           setState(() => _currentIndex = 0);
+        } else {
+          // Already on the Home tab — the hardware/gesture back button
+          // used to just do nothing here. Now it matches the new Home
+          // tab back arrow: ask before closing the app instead of
+          // silently swallowing the press.
+          _confirmExitApp();
         }
       },
       child: Scaffold(
@@ -496,6 +636,13 @@ class _MainScreenState extends State<MainScreen> {
       pinned: true,
       backgroundColor: bgColor,
       automaticallyImplyLeading: false,
+      // Home is the root tab — there's nothing to pop back to — so this
+      // leading arrow asks to exit the app instead, rather than the tab
+      // simply having no back affordance at all.
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        onPressed: _confirmExitApp,
+      ),
       actions: [
         if (_hasRetentionPermission)
           Stack(
@@ -850,7 +997,21 @@ class _MainScreenState extends State<MainScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 8),
+              // "More" is a bottom-nav tab too, so — same as every other
+              // tab — its back arrow goes to the Home tab rather than
+              // being left off just because there's no pushed route to
+              // pop.
+              Row(
+                children: [
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: Icon(Icons.arrow_back, color: textColor),
+                    onPressed: () => setState(() => _currentIndex = 0),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
               // Profile card
               Container(
                 padding: const EdgeInsets.all(16),
@@ -911,6 +1072,30 @@ class _MainScreenState extends State<MainScreen> {
                                   fontWeight: FontWeight.w600,
                                 )),
                           ),
+                          // Which office this account is assigned to —
+                          // Super Admin has none (oversees every office),
+                          // so this line is simply omitted for her.
+                          if (_officeName != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                Icon(Icons.business_rounded,
+                                    size: 12,
+                                    color: Colors.grey.shade500),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(_officeName!,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade600,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -956,17 +1141,18 @@ class _MainScreenState extends State<MainScreen> {
                     const Color(0xFF1565C0),
                     () => Navigator.push(context, MaterialPageRoute(
                         builder: (_) => const QRScannerScreen()))),
-                _moreMenuItem(Icons.badge_rounded,
-                    'Letterhead', 'Upload official letterhead for PDFs',
-                    const Color(0xFF1B7A3E),
-                    () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => const LetterheadScreen()))),
                 _moreMenuItem(Icons.qr_code_2_rounded,
                     'Manage Document Codes',
                     'Add new DocType/Cluster/Division codes',
                     const Color(0xFF00838F),
                     () => Navigator.push(context, MaterialPageRoute(
                         builder: (_) => const ManageDocumentCodesScreen()))),
+                _moreMenuItem(Icons.branding_watermark_rounded,
+                    'Manage Letterhead',
+                    'Set the official header used on generated PDFs',
+                    const Color(0xFF6A1B9A),
+                    () => Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => const LetterheadScreen()))),
               ]
               // Admin menu
               else if (userRole == 'admin') ...[

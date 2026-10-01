@@ -401,25 +401,32 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             child: Icon(icon, color: color, size: 18),
           ),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey.shade500,
+          // Expanded so a long value (a full office name like "College
+          // of Computing and Information Sciences") wraps onto a second
+          // line within this row instead of overflowing past the
+          // screen's edge — there's no sibling after this Column, but
+          // the Row still has no width constraint on its own without it.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey.shade500,
+                  ),
                 ),
-              ),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF1A1A1A),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1A1A1A),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -501,6 +508,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       case 'pdf': return Icons.picture_as_pdf;
       case 'doc':
       case 'docx': return Icons.description;
+      case 'xls':
+      case 'xlsx':
+      case 'csv': return Icons.table_chart;
       case 'jpg':
       case 'jpeg':
       case 'png': return Icons.image;

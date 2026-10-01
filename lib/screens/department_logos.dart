@@ -50,11 +50,31 @@ class DepartmentLogos {
   }
 
   /// A small circular logo image for [categoryName], or null if this
-  /// category has no logo mapped. Safe to drop straight into a Row —
-  /// if the asset file hasn't actually been added to the project yet
-  /// (or fails to load for any reason), it quietly renders as empty
-  /// space instead of Flutter's red "asset not found" error box.
-  static Widget? avatar(String? categoryName, {double size = 22}) {
+  /// category has no logo at all. Safe to drop straight into a Row —
+  /// if an image fails to load for any reason, it quietly renders as
+  /// empty space instead of Flutter's red "asset not found" error box.
+  ///
+  /// [logoUrl] — a category's own `logo_url` column, when the caller has
+  /// the category row in hand (e.g. `cat['logo_url']`) — is checked
+  /// FIRST and always wins when present: an office's own uploaded logo
+  /// (via the Office Categories screen) should show everywhere that
+  /// office appears, not just the bundled three-college seals below.
+  /// Falls back to the bundled asset (CCIS/CTAS/CCJ) when [logoUrl] is
+  /// null or empty, exactly as before.
+  static Widget? avatar(String? categoryName,
+      {double size = 22, String? logoUrl}) {
+    if (logoUrl != null && logoUrl.trim().isNotEmpty) {
+      return ClipOval(
+        child: Image.network(
+          logoUrl,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              SizedBox(width: size, height: size),
+        ),
+      );
+    }
     final path = assetFor(categoryName);
     if (path == null) return null;
     return ClipOval(

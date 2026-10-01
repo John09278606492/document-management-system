@@ -179,8 +179,26 @@ class DocumentCodeParser {
       ..sort((a, b) => b.length.compareTo(a.length));
     final dt = dtList.map(RegExp.escape).join('|');
     final cl = clList.map(RegExp.escape).join('|');
+    // Separator between segments used to REQUIRE an actual dash
+    // (hyphen/en-dash/em-dash), with only the surrounding whitespace
+    // being flexible. In practice, phone-camera OCR of a tiny printed
+    // footer code is not that reliable about dashes specifically — the
+    // same physical code has been read back as "F-ADF-HRM-015" in one
+    // scan and "FADF.HRM-015" in another (a dash dropped entirely
+    // between the doc type and cluster, and a period substituted
+    // between the cluster and division). A doc type is matched from a
+    // fixed, known list (F/SP/M/...) and a cluster from another fixed
+    // list (ADF/SAS/...), so there's no real ambiguity even when they
+    // run directly into the next segment with no punctuation at all —
+    // only the free-form division/sequence boundary relies on
+    // letters-vs-digits to tell segments apart, which still works with
+    // no separator present. So the separator is now "zero or more of
+    // any punctuation/whitespace commonly confused by OCR" instead of
+    // "exactly one dash", which lets both of the real-world variants
+    // above (and anything in between) parse to the same code.
+    const sep = '[\\s\\-\\u2013\\u2014.:_/]*';
     return RegExp(
-      '\\b($dt)\\s*[-–—]\\s*($cl)\\s*[-–—]\\s*([A-Z]{2,6})\\s*[-–—]\\s*(\\d{2,4})\\b',
+      '\\b($dt)$sep($cl)$sep([A-Z]{2,6})$sep(\\d{2,4})\\b',
       caseSensitive: false,
     );
   }
@@ -264,26 +282,67 @@ class DocumentCodeParser {
   static String? divisionName(String cluster, String division) =>
       _divisionNames['${cluster.toUpperCase()}:${division.toUpperCase()}'];
 
-  /// Resolves [code]'s cluster to a category id from [categories].
-  /// Prefers a DIRECT link (an admin explicitly chose an office for
-  /// this cluster in Manage Document Codes) over the older label-match
-  /// fallback (ClassificationRules.matchCategoryId), which is kept for
-  /// the original 4 clusters and for any new cluster added without
-  /// picking a linked office yet. The [matchCategoryId] function is
-  /// injected rather than imported directly, to avoid a circular import
-  /// between this file and classification_rules.dart (which imports
-  /// this file).
+  /// Resolves [code]'s cluster/division to a category id from
+  /// [categories]. Tries three signals, in order from MOST to LEAST
+  /// specific:
+  ///
+  /// 1. The DIVISION itself — e.g. "F-ADF-DCO-004"'s division code
+  ///    "DCO", or its full name "Document Control" — matched against a
+  ///    category. Some campuses (e.g. BISU Balilihan) name their real
+  ///    offices/categories after the specific division printed on the
+  ///    form's footer (a category literally named "DCO") rather than
+  ///    the broader 4-cluster grouping, so without this step a form
+  ///    could carry an exact, correctly-registered footer code and
+  ///    still fail to resolve an office at all. Checked BEFORE the
+  ///    cluster-level direct link below deliberately: a cluster like
+  ///    "ADF" covers many real offices (DCO, HRM, FIN, PRO, ...), so a
+  ///    single admin-set cluster->category link can only ever be
+  ///    "right" for one of them — the division match is what's actually
+  ///    specific to the form in hand, and must win whenever it resolves.
+  /// 2. A DIRECT cluster link (an admin explicitly chose ONE office for
+  ///    this whole cluster in Manage Document Codes) — only reached
+  ///    when no per-division match exists, e.g. a campus whose
+  ///    categories genuinely are just the 4 broad clusters.
+  /// 3. The CLUSTER's broad rule label (e.g. "Administration and
+  ///    Finance") — the original behavior, kept as the last resort.
+  ///
+  /// The [matchCategoryId] function is injected rather than imported
+  /// directly, to avoid a circular import between this file and
+  /// classification_rules.dart (which imports this file).
   static String? categoryIdFor(
     ParsedDocumentCode code,
     List<Map<String, dynamic>> categories,
     String? Function(String? label, List<Map<String, dynamic>> categories)
         matchCategoryId,
   ) {
+    // Division code match is intentionally EXACT (not the fuzzy
+    // contains-either-way fallback matchCategoryId also does) — a bare
+    // 2-3 letter code like "REC" or "GES" would otherwise risk
+    // accidentally matching an unrelated category whose name merely
+    // contains those letters (e.g. "REC" inside "Records" is fine, but
+    // also inside an unrelated "Recreation").
+    for (final cat in categories) {
+      final name = (cat['name'] ?? '').toString().trim().toLowerCase();
+      if (name.isNotEmpty && name == code.division.toLowerCase()) {
+        return cat['id'] as String?;
+      }
+    }
+
+    // Division's full name (e.g. "Document Control") can safely use the
+    // normal fuzzy match — it's a full descriptive name, same risk
+    // profile as the cluster label match below.
+    final divisionFullName = divisionName(code.cluster, code.division);
+    if (divisionFullName != null) {
+      final byDivisionName = matchCategoryId(divisionFullName, categories);
+      if (byDivisionName != null) return byDivisionName;
+    }
+
     final directId = _clusterCategoryIds[code.cluster];
     if (directId != null &&
         categories.any((cat) => cat['id']?.toString() == directId)) {
       return directId;
     }
+
     final label = clusterToRuleLabel[code.cluster];
     return matchCategoryId(label, categories);
   }
@@ -296,13 +355,58 @@ class DocumentCodeParser {
   /// re-guessing from keywords.
   static Map<String, dynamic>? templateFor(
       ParsedDocumentCode code, List<Map<String, dynamic>> templates) {
+    // Tier 1 — exact, structured match: the template's OWN stored
+    // form_code also parses cleanly as a full 4-segment code, and every
+    // segment agrees. This is the precise, intended path.
     for (final tpl in templates) {
       final raw = (tpl['form_code'] ?? '').toString().trim();
       if (raw.isEmpty) continue;
       final tplCode = parse(raw);
       if (tplCode != null && tplCode.sameForm(code)) return tpl;
     }
-    return null;
+    // Tier 2 — loose fallback: a template whose form_code was typed in
+    // some other shorthand (e.g. just "ADF-HRM", with no doc-type
+    // prefix or sequence number) never parses as a full code, so tier 1
+    // can never match it even though it clearly IS meant to refer to
+    // this division's forms. Compare the cluster+division segments only
+    // — stripped to bare letters/digits so punctuation differences
+    // don't matter — and accept it if one contains the other.
+    //
+    // Only reached for templates whose own form_code DOESN'T parse as a
+    // full code — `parse(raw) != null` below skips any template that
+    // DOES have a complete, well-formed code of its own (e.g.
+    // "F-ADF-HRM-074"), because tier 1 above has already given that
+    // template a definitive, sequence-aware verdict (match or no
+    // match). Without this guard, a fully-formed but DIFFERENT form in
+    // the same division (074) would satisfy this same cluster+division
+    // substring check and get wrongly picked over the form actually
+    // being scanned (015) — which is exactly what happened in testing:
+    // the Certificate of No Pending Administrative Charges (074) kept
+    // getting matched instead of the real target form.
+    //
+    // Also: if MORE THAN ONE template's shorthand code matches, that's
+    // genuinely ambiguous (two incomplete codes can't be told apart) —
+    // return null rather than guessing one of them.
+    final normalizedTarget = '${code.cluster}${code.division}'.toUpperCase();
+    Map<String, dynamic>? looseMatch;
+    for (final tpl in templates) {
+      final raw = (tpl['form_code'] ?? '').toString().trim();
+      if (raw.isEmpty) continue;
+      if (parse(raw) != null) continue;
+      final normalizedRaw =
+          raw.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+      // Require at least 4 characters so a near-empty/garbage form_code
+      // (a stray "F", a single letter) can't match by accident — the
+      // cluster+division combo being matched against is always at
+      // least 4 letters itself (e.g. "ADF"+"HRM").
+      if (normalizedRaw.length < 4) continue;
+      if (normalizedRaw.contains(normalizedTarget) ||
+          normalizedTarget.contains(normalizedRaw)) {
+        if (looseMatch != null) return null;
+        looseMatch = tpl;
+      }
+    }
+    return looseMatch;
   }
 
   /// Scans [text] for a footer code and returns the FIRST match found,

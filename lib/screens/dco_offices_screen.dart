@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'office_members_screen.dart';
 import 'department_logos.dart';
+import 'office_clusters.dart';
 
 /// The DCO's "Offices" hub — one clear, designated card per office
 /// instead of every office's documents stacked together in one long
@@ -11,6 +12,11 @@ import 'department_logos.dart';
 /// accounts — tapping a person from there opens their documents
 /// specifically (AllDocumentsScreen's lockedUploaderId), or the whole
 /// office's documents together (lockedCategoryId, no uploader lock).
+///
+/// Offices are grouped into the same 4 real BISU clusters as the Super
+/// Admin's "Office Categories" screen (see office_clusters.dart), each
+/// an expandable section — so a long flat list of 30+ offices reads as
+/// 4 tidy groups instead of one undifferentiated scroll.
 ///
 /// This is additive — the existing "All Documents" tab still shows
 /// everything together for when the DCO needs to search across every
@@ -27,7 +33,16 @@ class DcoOfficesScreen extends StatefulWidget {
   // More menu's "Offices" item) behaves exactly as before.
   final bool isActive;
 
-  const DcoOfficesScreen({super.key, this.isActive = true});
+  // Called when the back arrow is tapped while this screen is showing
+  // as the bottom-nav tab itself (nothing to pop back to) — main_screen
+  // wires this to jump back to the Home tab, same pattern as
+  // UploadScreen/ScannerScreen/StaffDocumentsScreen/
+  // AdminDocumentsHubScreen. Left null when pushed as its own route (the
+  // More menu's "Offices" item), where popping is the correct behavior
+  // instead.
+  final VoidCallback? onBack;
+
+  const DcoOfficesScreen({super.key, this.isActive = true, this.onBack});
 
   @override
   State<DcoOfficesScreen> createState() => _DcoOfficesScreenState();
@@ -42,7 +57,21 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
   Map<String, List<String>> _adminsByCategory = {};
   // categoryId -> how many documents currently belong to that office.
   Map<String, int> _docCountByCategory = {};
+  // code -> row from Supabase's `code_clusters` table (code, name,
+  // rule_label, category_id, logo_url), read purely to pick up each
+  // cluster's display-name override and uploaded logo — same table and
+  // same read-only fallback behavior as the Office Categories screen
+  // (see office_clusters.dart / categories_screen.dart). If this table
+  // isn't reachable, sections still group correctly using
+  // OfficeClusters' static names and no logos.
+  Map<String, Map<String, dynamic>> _clusterRows = {};
   bool isLoading = true;
+
+  // Which cluster sections are currently expanded, by code — collapsed
+  // (not in this set) by default, same as before, just tracked here
+  // instead of left to ExpansionTile's own internal state so the header
+  // can be redrawn as a custom gradient banner (see _buildClusterSection).
+  final Set<String> _expandedClusters = {};
 
   @override
   void initState() {
@@ -65,11 +94,13 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
         supabase.from('categories').select().order('name'),
         supabase.from('users').select('name, category_id').eq('role', 'admin'),
         supabase.from('documents').select('category_id'),
+        supabase.from('code_clusters').select(),
       ]);
 
       final cats = List<Map<String, dynamic>>.from(results[0]);
       final admins = List<Map<String, dynamic>>.from(results[1]);
       final docs = List<Map<String, dynamic>>.from(results[2]);
+      final clusters = List<Map<String, dynamic>>.from(results[3]);
 
       final adminsByCat = <String, List<String>>{};
       for (final admin in admins) {
@@ -91,37 +122,72 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
         _categories = cats;
         _adminsByCategory = adminsByCat;
         _docCountByCategory = countByCat;
+        _clusterRows = {
+          for (final row in clusters)
+            (row['code'] ?? '').toString().trim().toUpperCase(): row,
+        };
         isLoading = false;
       });
     } catch (e) {
-      if (mounted) setState(() => isLoading = false);
+      // `code_clusters` failing to load shouldn't block the rest of the
+      // screen — retry the other three without it so offices still show
+      // up, just grouped with static fallback names and no logos.
+      try {
+        final results = await Future.wait([
+          supabase.from('categories').select().order('name'),
+          supabase.from('users').select('name, category_id').eq('role', 'admin'),
+          supabase.from('documents').select('category_id'),
+        ]);
+        final cats = List<Map<String, dynamic>>.from(results[0]);
+        final admins = List<Map<String, dynamic>>.from(results[1]);
+        final docs = List<Map<String, dynamic>>.from(results[2]);
+
+        final adminsByCat = <String, List<String>>{};
+        for (final admin in admins) {
+          final catId = admin['category_id']?.toString();
+          if (catId == null) continue;
+          adminsByCat.putIfAbsent(catId, () => []).add(
+              (admin['name'] ?? 'Unnamed').toString());
+        }
+        final countByCat = <String, int>{};
+        for (final doc in docs) {
+          final catId = doc['category_id']?.toString();
+          if (catId == null) continue;
+          countByCat[catId] = (countByCat[catId] ?? 0) + 1;
+        }
+        if (!mounted) return;
+        setState(() {
+          _categories = cats;
+          _adminsByCategory = adminsByCat;
+          _docCountByCategory = countByCat;
+          isLoading = false;
+        });
+      } catch (_) {
+        if (mounted) setState(() => isLoading = false);
+      }
     }
   }
 
-  Color _colorFor(String categoryName) {
-    switch (categoryName) {
-      case 'Administration and Finance': return const Color(0xFF003087);
-      case 'Academic Affairs': return const Color(0xFFE65100);
-      case 'Research, Innovation and Extension': return const Color(0xFF6A1B9A);
-      case 'Student Affairs and Services': return const Color(0xFF00838F);
-      case 'CCIS': return const Color(0xFF1565C0);
-      case 'CTAS': return const Color(0xFF1B7A3E);
-      case 'CCJ': return const Color(0xFF8B0000);
-      default: return Colors.grey;
-    }
+  Map<String, List<Map<String, dynamic>>> _groupByCluster() {
+    return OfficeClusters.groupByCluster(_categories);
   }
 
-  IconData _iconFor(String categoryName) {
-    switch (categoryName) {
-      case 'Administration and Finance': return Icons.admin_panel_settings_rounded;
-      case 'Academic Affairs': return Icons.school_rounded;
-      case 'Research, Innovation and Extension': return Icons.science_rounded;
-      case 'Student Affairs and Services': return Icons.groups_rounded;
-      case 'CCIS': return Icons.computer_rounded;
-      case 'CTAS': return Icons.engineering_rounded;
-      case 'CCJ': return Icons.gavel_rounded;
-      default: return Icons.folder_rounded;
+  String _clusterDisplayName(String code) {
+    final name = (_clusterRows[code]?['name'] ?? '').toString().trim();
+    return name.isNotEmpty ? name : OfficeClusters.clusterFallbackName(code);
+  }
+
+  String? _clusterLogoUrl(String code) {
+    final url = (_clusterRows[code]?['logo_url'] ?? '').toString().trim();
+    return url.isEmpty ? null : url;
+  }
+
+  int _docCountForCluster(List<Map<String, dynamic>> catsInCluster) {
+    var total = 0;
+    for (final cat in catsInCluster) {
+      total += _docCountByCategory[cat['id'] as String] ?? 0;
     }
+    return total;
   }
 
   @override
@@ -151,16 +217,21 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 0, 16, 0),
                     child: Row(
                       children: [
-                        // Hidden when this is a bottom nav tab (nothing
-                        // to pop back to) — same fix AllDocumentsScreen
-                        // and StaffDocumentsScreen already needed.
-                        if (Navigator.canPop(context))
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back, color: Colors.white),
-                            onPressed: () => Navigator.pop(context),
-                          )
-                        else
-                          const SizedBox(width: 8),
+                        // Always shown now: pops back when this was
+                        // pushed as its own route, otherwise (bottom nav
+                        // tab, nothing to pop) falls back to onBack,
+                        // which main_screen wires to jump to the Home
+                        // tab.
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back, color: Colors.white),
+                          onPressed: () {
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              widget.onBack?.call();
+                            }
+                          },
+                        ),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,143 +282,308 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
                       )
                     : RefreshIndicator(
                         onRefresh: _load,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: _categories.length,
-                          itemBuilder: (context, index) {
-                            final cat = _categories[index];
-                            final catId = cat['id'] as String;
-                            final catName = cat['name'] ?? 'Unnamed Office';
-                            final color = _colorFor(catName);
-                            final admins = _adminsByCategory[catId] ?? [];
-                            final docCount = _docCountByCategory[catId] ?? 0;
-                            final logo = DepartmentLogos.avatar(catName, size: 36);
-
-                            return GestureDetector(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => OfficeMembersScreen(
-                                    categoryId: catId,
-                                    categoryName: catName,
-                                    categoryColor: color,
-                                  ),
-                                ),
-                              ),
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                      color: color.withValues(alpha: 0.2)),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withValues(alpha: 0.08),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: color.withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: Center(
-                                        child: logo ??
-                                            Icon(_iconFor(catName),
-                                                color: color, size: 24),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(catName,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 14,
-                                                  color: Color(0xFF1A1A1A)),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis),
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            children: [
-                                              Icon(
-                                                  admins.isEmpty
-                                                      ? Icons.person_off_outlined
-                                                      : Icons.person_outline_rounded,
-                                                  size: 12,
-                                                  color: admins.isEmpty
-                                                      ? Colors.orange
-                                                      : Colors.grey.shade500),
-                                              const SizedBox(width: 4),
-                                              Expanded(
-                                                child: Text(
-                                                  admins.isEmpty
-                                                      ? 'No admin assigned yet'
-                                                      : 'Handled by: ${admins.join(", ")}',
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                    color: admins.isEmpty
-                                                        ? Colors.orange.shade800
-                                                        : Colors.grey.shade600,
-                                                    fontWeight: admins.isEmpty
-                                                        ? FontWeight.w600
-                                                        : FontWeight.normal,
-                                                  ),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 6),
-                                      decoration: BoxDecoration(
-                                        color: color.withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          Text('$docCount',
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: color)),
-                                          Text(
-                                              docCount == 1 ? 'file' : 'files',
-                                              style: TextStyle(
-                                                  fontSize: 9, color: color)),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Icon(Icons.chevron_right_rounded,
-                                        color: Colors.grey.shade400),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                        child: Builder(builder: (context) {
+                          final groups = _groupByCluster();
+                          final sectionCodes = [
+                            for (final c in OfficeClusters.clusterOrder) c['code']!,
+                            if (groups.containsKey('OTHER')) 'OTHER',
+                          ];
+                          return ListView(
+                            padding: const EdgeInsets.all(16),
+                            children: [
+                              for (final code in sectionCodes)
+                                _buildClusterSection(code, groups[code] ?? []),
+                            ],
+                          );
+                        }),
                       ),
           ),
         ],
+      ),
+    );
+  }
+
+  // One expandable, collapsed-by-default section per cluster. The header
+  // is a colored gradient banner (not a plain white row) so the 4
+  // clusters read as distinct, branded bands at a glance — it shows the
+  // cluster's own uploaded logo (if the Super Admin has set one in
+  // Office Categories) and name, plus how many offices and documents sit
+  // inside it; expanding it reveals every office card that belongs to
+  // it. Returns an empty widget for a cluster with no offices in it at
+  // all.
+  Widget _buildClusterSection(String code, List<Map<String, dynamic>> catsInCluster) {
+    if (catsInCluster.isEmpty) return const SizedBox.shrink();
+
+    final isOther = code == 'OTHER';
+    final displayName = isOther ? 'Other Offices' : _clusterDisplayName(code);
+    final color = OfficeClusters.colorFor(displayName);
+    final logoUrl = isOther ? null : _clusterLogoUrl(code);
+    final docTotal = _docCountForCluster(catsInCluster);
+    final expanded = _expandedClusters.contains(code);
+
+    return Container(
+      key: PageStorageKey('cluster_$code'),
+      margin: const EdgeInsets.only(bottom: 14),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.2),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => setState(() {
+                if (expanded) {
+                  _expandedClusters.remove(code);
+                } else {
+                  _expandedClusters.add(code);
+                }
+              }),
+              child: Ink(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: OfficeClusters.gradientFor(color),
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.55), width: 1.5),
+                      ),
+                      child: Center(
+                        child: logoUrl != null
+                            ? ClipOval(
+                                child: Image.network(
+                                  logoUrl,
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                      isOther
+                                          ? Icons.folder_rounded
+                                          : OfficeClusters.iconFor(displayName),
+                                      color: Colors.white,
+                                      size: 21),
+                                ),
+                              )
+                            : Icon(
+                                isOther
+                                    ? Icons.folder_rounded
+                                    : OfficeClusters.iconFor(displayName),
+                                color: Colors.white,
+                                size: 21,
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.5,
+                                color: Colors.white),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(Icons.apartment_rounded,
+                                  size: 12, color: Colors.white.withValues(alpha: 0.85)),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${catsInCluster.length} office${catsInCluster.length == 1 ? '' : 's'}',
+                                style: TextStyle(
+                                    fontSize: 11, color: Colors.white.withValues(alpha: 0.85)),
+                              ),
+                              const SizedBox(width: 10),
+                              Icon(Icons.description_outlined,
+                                  size: 12, color: Colors.white.withValues(alpha: 0.85)),
+                              const SizedBox(width: 4),
+                              Text(
+                                '$docTotal doc${docTotal == 1 ? '' : 's'}',
+                                style: TextStyle(
+                                    fontSize: 11, color: Colors.white.withValues(alpha: 0.85)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    AnimatedRotation(
+                      turns: expanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 220),
+                      child: const Icon(Icons.keyboard_arrow_down_rounded,
+                          color: Colors.white, size: 26),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 220),
+            crossFadeState:
+                expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            firstChild: const SizedBox(width: double.infinity, height: 0),
+            secondChild: Column(
+              children: [
+                const SizedBox(height: 4),
+                ...catsInCluster.map(_buildOfficeCard),
+                const SizedBox(height: 6),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // One office card inside a cluster section — the same information the
+  // old flat list showed, just laid out a touch tighter since it's now
+  // nested one level in under its cluster.
+  Widget _buildOfficeCard(Map<String, dynamic> cat) {
+    final catId = cat['id'] as String;
+    final catName = cat['name'] ?? 'Unnamed Office';
+    final displayName = OfficeClusters.displayName(catName);
+    final color = OfficeClusters.colorFor(catName);
+    final admins = _adminsByCategory[catId] ?? [];
+    final docCount = _docCountByCategory[catId] ?? 0;
+    final logo = DepartmentLogos.avatar(catName,
+        size: 36, logoUrl: cat['logo_url'] as String?);
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OfficeMembersScreen(
+            categoryId: catId,
+            categoryName: displayName,
+            categoryColor: color,
+          ),
+        ),
+      ),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(
+                child: logo ??
+                    Icon(OfficeClusters.iconFor(catName), color: color, size: 24),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(displayName,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Color(0xFF1A1A1A)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                          admins.isEmpty
+                              ? Icons.person_off_outlined
+                              : Icons.person_outline_rounded,
+                          size: 12,
+                          color: admins.isEmpty
+                              ? Colors.orange
+                              : Colors.grey.shade500),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          admins.isEmpty
+                              ? 'No admin assigned yet'
+                              : 'Handled by: ${admins.join(", ")}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: admins.isEmpty
+                                ? Colors.orange.shade800
+                                : Colors.grey.shade600,
+                            fontWeight: admins.isEmpty
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                children: [
+                  Text('$docCount',
+                      style: TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.bold, color: color)),
+                  Text(docCount == 1 ? 'file' : 'files',
+                      style: TextStyle(fontSize: 9, color: color)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded, color: Colors.grey.shade400),
+          ],
+        ),
       ),
     );
   }
