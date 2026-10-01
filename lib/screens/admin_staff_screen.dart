@@ -589,23 +589,30 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                               fit: BoxFit.cover),
                         ),
                         const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('BISU Balilihan Campus',
-                                style: TextStyle(fontSize: 10,
-                                    color: Color(0xFFFFD700),
-                                    fontWeight: FontWeight.w700)),
-                            Text(
-                                _myOfficeName != null
-                                    ? 'Staff Management — $_myOfficeName'
-                                    : 'Staff Management',
-                                style: const TextStyle(fontSize: 15,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold)),
-                          ],
+                        // Expanded so a long office name (interpolated
+                        // into the title below) wraps to ellipsis instead
+                        // of pushing the refresh button off-screen and
+                        // overflowing the Row.
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('BISU Balilihan Campus',
+                                  style: TextStyle(fontSize: 10,
+                                      color: Color(0xFFFFD700),
+                                      fontWeight: FontWeight.w700)),
+                              Text(
+                                  _myOfficeName != null
+                                      ? 'Staff Management — $_myOfficeName'
+                                      : 'Staff Management',
+                                  style: const TextStyle(fontSize: 15,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
+                            ],
+                          ),
                         ),
-                        const Spacer(),
                         IconButton(
                           icon: const Icon(Icons.refresh_rounded,
                               color: Colors.white70),

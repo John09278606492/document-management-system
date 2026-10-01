@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'office_clusters.dart';
 
 class RetentionScreen extends StatefulWidget {
   const RetentionScreen({super.key});
@@ -18,6 +19,13 @@ class _RetentionScreenState extends State<RetentionScreen>
   bool isLoading = true;
   int totalDocs = 0;
   late TabController _tabController;
+  // Super Admin sees every office's documents here, so grouping by
+  // cluster (same toggle as the Audit Trail) helps them scan one
+  // division at a time instead of one long mixed list. Admin/Staff are
+  // already scoped to their own single office, so the toggle is hidden
+  // for them — grouping one office into one section adds nothing.
+  bool _isSuperAdmin = false;
+  bool _groupByCluster = false;
 
   @override
   void initState() {
@@ -44,6 +52,7 @@ class _RetentionScreenState extends State<RetentionScreen>
       // (and even archive, via _archiveDocument below) every OTHER
       // office's documents here too, not just their own.
       final userId = supabase.auth.currentUser?.id;
+      bool isSuperAdmin = false;
       String? categoryId;
       if (userId != null) {
         final profile = await supabase
@@ -51,12 +60,34 @@ class _RetentionScreenState extends State<RetentionScreen>
             .select('role, category_id')
             .eq('id', userId)
             .maybeSingle();
-        if (profile != null && profile['role'] != 'super_admin') {
-          categoryId = profile['category_id'] as String?;
+        isSuperAdmin = profile != null && profile['role'] == 'super_admin';
+        if (!isSuperAdmin) {
+          categoryId = profile?['category_id'] as String?;
         }
       }
 
-      var query = supabase.from('documents').select();
+      // An admin/staff account with no office assigned yet must see
+      // NO documents here, not every office's — falling through to an
+      // unfiltered query would silently undo the scoping above for
+      // exactly the accounts it matters most for.
+      if (!isSuperAdmin && categoryId == null) {
+        setState(() {
+          totalDocs = 0;
+          expiredDocs = [];
+          expiringDocs = [];
+          safeDocs = [];
+          archivedDocs = [];
+          isLoading = false;
+        });
+        return;
+      }
+
+      _isSuperAdmin = isSuperAdmin;
+
+      // Nested-embed each document's office (categories(name)) so a
+      // Super Admin's system-wide view can show which office every
+      // document belongs to and group them by cluster.
+      var query = supabase.from('documents').select('*, categories(name)');
       if (categoryId != null) {
         query = query.eq('category_id', categoryId);
       }
@@ -132,6 +163,27 @@ class _RetentionScreenState extends State<RetentionScreen>
     final date = DateTime.tryParse(dateStr);
     if (date == null) return 0;
     return DateTime.now().difference(date).inDays;
+  }
+
+  // The document's office, spelled out for display (e.g. "DCO" ->
+  // "Document Control"). Null when the document has no office/category
+  // on file.
+  String? _officeOf(Map doc) {
+    final cat = doc['categories'];
+    if (cat is Map && cat['name'] != null) {
+      return OfficeClusters.displayName(cat['name'].toString());
+    }
+    return null;
+  }
+
+  // Which of the 4 real clusters the document's office reports up
+  // through, null when it can't be resolved.
+  String? _clusterCodeOf(Map doc) {
+    final cat = doc['categories'];
+    if (cat is Map) {
+      return OfficeClusters.clusterCodeOf(Map<String, dynamic>.from(cat));
+    }
+    return null;
   }
 
   String _formatDate(String? dateStr) {
@@ -227,6 +279,21 @@ class _RetentionScreenState extends State<RetentionScreen>
                               ],
                             ),
                             const Spacer(),
+                            if (_isSuperAdmin)
+                              IconButton(
+                                icon: Icon(
+                                    _groupByCluster
+                                        ? Icons.workspaces_rounded
+                                        : Icons.view_agenda_rounded,
+                                    color: _groupByCluster
+                                        ? const Color(0xFFFFD700)
+                                        : Colors.white70),
+                                tooltip: _groupByCluster
+                                    ? 'Showing grouped by cluster — tap for plain list'
+                                    : 'Group by cluster',
+                                onPressed: () => setState(
+                                    () => _groupByCluster = !_groupByCluster),
+                              ),
                             IconButton(
                               icon: const Icon(Icons.refresh_rounded,
                                   color: Colors.white70),
@@ -462,10 +529,91 @@ class _RetentionScreenState extends State<RetentionScreen>
       );
     }
 
+    if (_groupByCluster) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: _buildGroupedSections(docs, itemBuilder),
+      );
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: docs.length,
       itemBuilder: (context, index) => itemBuilder(docs[index]),
+    );
+  }
+
+  // Buckets a doc list by cluster (Administration and Finance, Academic
+  // Affairs, Research/Innovation/Extension, Student Affairs — in that
+  // fixed display order), with a custom/unresolved office under "Other
+  // Offices" and a document with no office at all under its own bucket,
+  // so nothing silently disappears from the grouped view.
+  List<Widget> _buildGroupedSections(
+      List<Map<String, dynamic>> docs,
+      Widget Function(Map<String, dynamic>) itemBuilder) {
+    final buckets = <String, List<Map<String, dynamic>>>{};
+    final noOffice = <Map<String, dynamic>>[];
+
+    for (final doc in docs) {
+      if (doc['categories'] == null) {
+        noOffice.add(doc);
+        continue;
+      }
+      final code = _clusterCodeOf(doc) ?? 'OTHER';
+      buckets.putIfAbsent(code, () => []).add(doc);
+    }
+
+    final widgets = <Widget>[];
+    for (final cluster in OfficeClusters.clusterOrder) {
+      final entries = buckets.remove(cluster['code']);
+      if (entries == null || entries.isEmpty) continue;
+      widgets.add(_clusterHeader(cluster['name']!,
+          OfficeClusters.colorFor(cluster['name']), entries.length));
+      widgets.addAll(entries.map(itemBuilder));
+    }
+    final leftover = buckets.values.expand((e) => e).toList();
+    if (leftover.isNotEmpty) {
+      widgets.add(_clusterHeader(
+          'Other Offices', const Color(0xFF546E7A), leftover.length));
+      widgets.addAll(leftover.map(itemBuilder));
+    }
+    if (noOffice.isNotEmpty) {
+      widgets.add(_clusterHeader(
+          'No Office Assigned', Colors.grey.shade600, noOffice.length));
+      widgets.addAll(noOffice.map(itemBuilder));
+    }
+    return widgets;
+  }
+
+  Widget _clusterHeader(String title, Color color, int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
+      child: Row(
+        children: [
+          Container(
+            width: 3,
+            height: 14,
+            decoration: BoxDecoration(
+                color: color, borderRadius: BorderRadius.circular(2)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(title.toUpperCase(),
+                style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    letterSpacing: 0.8),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis),
+          ),
+          Text('$count',
+              style: TextStyle(
+                  fontSize: 11,
+                  color: color.withValues(alpha: 0.7),
+                  fontWeight: FontWeight.w700)),
+        ],
+      ),
     );
   }
 
@@ -523,6 +671,25 @@ class _RetentionScreenState extends State<RetentionScreen>
                               fontSize: 13),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),
+                      if (_officeOf(doc) != null) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Icon(Icons.apartment_rounded,
+                                size: 10, color: Colors.grey.shade500),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(_officeOf(doc)!,
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.grey.shade600,
+                                      fontWeight: FontWeight.w600),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -730,6 +897,25 @@ class _RetentionScreenState extends State<RetentionScreen>
                               fontSize: 13),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),
+                      if (_officeOf(doc) != null) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Icon(Icons.apartment_rounded,
+                                size: 10, color: Colors.grey.shade500),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(_officeOf(doc)!,
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.grey.shade600,
+                                      fontWeight: FontWeight.w600),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Row(
                         children: [

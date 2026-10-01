@@ -10,6 +10,7 @@ import 'retention_screen.dart';
 import 'staff_documents_screen.dart';
 import 'scanner_screen.dart';
 import 'qr_scanner_screen.dart';
+import 'office_clusters.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +23,11 @@ class _HomeScreenState extends State<HomeScreen> {
   String? userRole;
   String? userName;
   String? userEmail;
+  // This account's office (Admin/Staff only — Super Admin oversees every
+  // office, so there's no single one to show). Joined in from
+  // categories(name) the same way manage_users_screen.dart and
+  // admin_staff_screen.dart already do it.
+  String? userOffice;
   bool isLoading = true;
 
   @override
@@ -36,13 +42,17 @@ class _HomeScreenState extends State<HomeScreen> {
       if (user != null) {
         final response = await Supabase.instance.client
             .from('users')
-            .select()
+            .select('*, categories(name)')
             .eq('id', user.id)
             .single();
+        final cat = response['categories'];
         setState(() {
           userRole = response['role'];
           userName = response['name'];
           userEmail = response['email'];
+          userOffice = (cat is Map && cat['name'] != null)
+              ? OfficeClusters.displayName(cat['name'].toString())
+              : null;
           isLoading = false;
         });
       }
@@ -464,33 +474,74 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             const SizedBox(width: 14),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Hello, ${userName?.split(' ').first ?? 'Admin'}!',
-                                  style: const TextStyle(color: Colors.white,
-                                      fontSize: 19, fontWeight: FontWeight.bold),
-                                ),
-                                Container(
-                                  margin: const EdgeInsets.only(top: 4),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Hello, ${userName?.split(' ').first ?? 'Admin'}!',
+                                    style: const TextStyle(color: Colors.white,
+                                        fontSize: 19, fontWeight: FontWeight.bold),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  child: const Row(
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
-                                      Icon(Icons.business, size: 11, color: Colors.white),
-                                      SizedBox(width: 4),
-                                      Text('Department Administrator',
-                                          style: TextStyle(color: Colors.white,
-                                              fontSize: 11, fontWeight: FontWeight.w600)),
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.2),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.business, size: 11, color: Colors.white),
+                                            SizedBox(width: 4),
+                                            Text('Department Administrator',
+                                                style: TextStyle(color: Colors.white,
+                                                    fontSize: 11, fontWeight: FontWeight.w600)),
+                                          ],
+                                        ),
+                                      ),
+                                      if (userOffice != null)
+                                        Container(
+                                          margin: const EdgeInsets.only(top: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                                color: Colors.white.withValues(alpha: 0.3)),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.apartment_rounded,
+                                                  size: 11, color: Colors.white),
+                                              const SizedBox(width: 4),
+                                              ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(maxWidth: 160),
+                                                child: Text(userOffice!,
+                                                    style: const TextStyle(color: Colors.white,
+                                                        fontSize: 11, fontWeight: FontWeight.w600),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                     ],
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -734,33 +785,74 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             const SizedBox(width: 14),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Hello, ${userName?.split(' ').first ?? 'Staff'}!',
-                                  style: const TextStyle(color: Colors.white,
-                                      fontSize: 19, fontWeight: FontWeight.bold),
-                                ),
-                                Container(
-                                  margin: const EdgeInsets.only(top: 4),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Hello, ${userName?.split(' ').first ?? 'Staff'}!',
+                                    style: const TextStyle(color: Colors.white,
+                                        fontSize: 19, fontWeight: FontWeight.bold),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  child: const Row(
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
-                                      Icon(Icons.badge, size: 11, color: Colors.white),
-                                      SizedBox(width: 4),
-                                      Text('Staff Personnel',
-                                          style: TextStyle(color: Colors.white,
-                                              fontSize: 11, fontWeight: FontWeight.w600)),
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.2),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.badge, size: 11, color: Colors.white),
+                                            SizedBox(width: 4),
+                                            Text('Staff Personnel',
+                                                style: TextStyle(color: Colors.white,
+                                                    fontSize: 11, fontWeight: FontWeight.w600)),
+                                          ],
+                                        ),
+                                      ),
+                                      if (userOffice != null)
+                                        Container(
+                                          margin: const EdgeInsets.only(top: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                                color: Colors.white.withValues(alpha: 0.3)),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.apartment_rounded,
+                                                  size: 11, color: Colors.white),
+                                              const SizedBox(width: 4),
+                                              ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(maxWidth: 160),
+                                                child: Text(userOffice!,
+                                                    style: const TextStyle(color: Colors.white,
+                                                        fontSize: 11, fontWeight: FontWeight.w600),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                     ],
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),

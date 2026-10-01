@@ -44,9 +44,15 @@ class RetentionNotifier {
           .select('role, category_id')
           .eq('id', userId)
           .maybeSingle();
-      if (profile != null && profile['role'] != 'super_admin') {
-        categoryId = profile['category_id'] as String?;
+      final isSuperAdmin = profile != null && profile['role'] == 'super_admin';
+      if (!isSuperAdmin) {
+        categoryId = profile?['category_id'] as String?;
       }
+
+      // No office assigned yet means no notifications, not every
+      // office's — same reasoning as Retention Alerts: never fall back
+      // to system-wide for an account this rule is meant to restrict.
+      if (!isSuperAdmin && categoryId == null) return;
 
       var docsQuery = supabase
           .from('documents')

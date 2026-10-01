@@ -293,9 +293,11 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
 
   Future<void> _deleteDocument(String id) async {
     try {
+      // Log before deleting: activity_logs.document_id is a foreign key to
+      // documents.id, so logging after the row is gone fails silently.
+      await ActivityLogger.log('Deleted document', documentId: id);
       await Supabase.instance.client
           .from('documents').delete().eq('id', id);
-      await ActivityLogger.log('Deleted document', documentId: id);
       fetchDocuments();
       _showSnack('Document deleted!', Colors.green);
     } catch (e) {
