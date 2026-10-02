@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'qr_screen.dart';
 import 'document_details_screen.dart';
 import 'activity_logger.dart';
@@ -43,6 +43,20 @@ class AllDocumentsScreen extends StatefulWidget {
   final String? lockedRole;
   final String? lockedRoleLabel;
 
+  // Set alone (no lockedCategoryId) when this screen should show
+  // documents ROUTED to one office, instead of documents FILED under
+  // it — e.g. launched from an Admin's "Incoming" folder on their
+  // Documents hub. A document the DCO sends elsewhere (see
+  // _routeDocument's "Send to Office") never moves category — it stays
+  // filed under whichever office originally uploaded it, only its
+  // current_destination text changes — so this has to match against
+  // that free-text field directly rather than reusing lockedCategoryId.
+  // Matched case-insensitively against each office's bare code name
+  // (categories.name), which is exactly what the Send to Office
+  // suggestion chips offer the DCO to tap, so a routed document's
+  // destination lines up with this office's own identity string.
+  final String? lockedDestination;
+
   // True when this is the currently-selected bottom nav tab. main_screen
   // keeps every tab mounted at once (IndexedStack, so switching tabs is
   // instant and each tab keeps its scroll position/filters) — which
@@ -67,6 +81,7 @@ class AllDocumentsScreen extends StatefulWidget {
     this.lockedUploaderName,
     this.lockedRole,
     this.lockedRoleLabel,
+    this.lockedDestination,
     this.isActive = true,
   });
 
@@ -117,11 +132,18 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
     super.dispose();
   }
 
+  // Same fix as main.dart's startup gate and SyncService.isOnline(): the
+  // old dart:io InternetAddress.lookup() call doesn't exist on Flutter
+  // Web, so it always threw there and this screen believed it was
+  // offline forever, even with a working connection. connectivity_plus
+  // checks the same way on every platform, web included.
   Future<bool> _checkInternet() async {
     try {
-      final result = await InternetAddress.lookup('google.com')
+      final results = await Connectivity()
+          .checkConnectivity()
           .timeout(const Duration(seconds: 3));
-      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+      return results.isNotEmpty &&
+          !results.every((r) => r == ConnectivityResult.none);
     } catch (_) {
       return false;
     }
@@ -243,6 +265,18 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
           final u = d['users'];
           final role = (u is Map) ? u['role']?.toString() : null;
           return role == widget.lockedRole;
+        }).toList();
+      }
+
+      // "Incoming" view: documents routed to this office from wherever
+      // they're actually filed, so this is matched on current_destination
+      // instead of category_id (see lockedDestination's doc comment).
+      if (widget.lockedDestination != null &&
+          widget.lockedDestination!.isNotEmpty) {
+        final target = widget.lockedDestination!.trim().toLowerCase();
+        docs = docs.where((d) {
+          final dest = (d['current_destination'] ?? '').toString().trim();
+          return dest.toLowerCase() == target;
         }).toList();
       }
 

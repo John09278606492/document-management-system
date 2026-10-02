@@ -40,9 +40,16 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
   final supabase = Supabase.instance.client;
   bool isLoading = true;
   String? _categoryId;
+  // Raw bare office code (e.g. "HRM"), as stored in categories.name —
+  // kept separate from _categoryName (the spelled-out display version)
+  // because matching an incoming document's current_destination needs
+  // the exact bare code, the same string the DCO's Send to Office
+  // suggestion chips offer her to tap.
+  String? _categoryCode;
   String? _categoryName;
   String? _adminName;
   int _adminDocCount = 0;
+  int _incomingCount = 0;
   List<Map<String, dynamic>> _staffUsers = [];
   Map<String, int> _staffDocCounts = {};
 
@@ -84,6 +91,7 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
       final adminId = me['id']?.toString();
       final adminName = me['name']?.toString();
 
+      String? categoryCode;
       String? categoryName;
       if (categoryId != null) {
         final cat = await supabase
@@ -91,12 +99,14 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
             .select('name')
             .eq('id', categoryId)
             .maybeSingle();
-        categoryName = OfficeClusters.displayName(cat?['name']?.toString());
+        categoryCode = cat?['name']?.toString();
+        categoryName = OfficeClusters.displayName(categoryCode);
       }
 
       var staff = <Map<String, dynamic>>[];
       final docCounts = <String, int>{};
       var adminCount = 0;
+      var incomingCount = 0;
 
       if (categoryId != null) {
         final results = await Future.wait([
@@ -124,16 +134,35 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
             docCounts[uploader] = (docCounts[uploader] ?? 0) + 1;
           }
         }
+
+        // Documents from ANY office that the DCO has routed to THIS
+        // office via Send to Office — a routed document never moves
+        // category, so this can't reuse the eq('category_id', ...)
+        // query above and has to match current_destination instead.
+        // Never blocks the rest of the hub from loading if it fails.
+        if (categoryCode != null && categoryCode.isNotEmpty) {
+          try {
+            final incoming = await supabase
+                .from('documents')
+                .select('id')
+                .ilike('current_destination', categoryCode);
+            incomingCount = List.from(incoming).length;
+          } catch (_) {
+            incomingCount = 0;
+          }
+        }
       }
 
       if (!mounted) return;
       setState(() {
         _categoryId = categoryId;
+        _categoryCode = categoryCode;
         _categoryName = categoryName;
         _adminName = adminName;
         _staffUsers = staff;
         _staffDocCounts = docCounts;
         _adminDocCount = adminCount;
+        _incomingCount = incomingCount;
         isLoading = false;
       });
     } catch (e) {
@@ -145,6 +174,19 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const StaffDocumentsScreen()),
+    );
+  }
+
+  void _openIncoming() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AllDocumentsScreen(
+          lockedDestination: _categoryCode,
+          lockedCategoryName: 'Incoming — ${_categoryName ?? 'This Office'}',
+          lockedCategoryColor: const Color(0xFFE65100),
+        ),
+      ),
     );
   }
 
@@ -351,6 +393,21 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
                           docCount: _adminDocCount,
                           onTap: _openMyDocuments,
                         ),
+                        // Documents the DCO has sent to this office from
+                        // elsewhere — a distinct orange so it reads as
+                        // "needs your attention" next to the blue/green
+                        // folders above and below it. Only shown once the
+                        // Admin actually has an office assigned.
+                        if (_categoryCode != null && _categoryCode!.isNotEmpty)
+                          _folderCard(
+                            icon: Icons.move_to_inbox_rounded,
+                            color: const Color(0xFFE65100),
+                            title: 'Incoming',
+                            subtitle:
+                                'Sent to ${_categoryName ?? 'this office'} by the DCO',
+                            docCount: _incomingCount,
+                            onTap: _openIncoming,
+                          ),
                         if (_staffUsers.isEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 24),

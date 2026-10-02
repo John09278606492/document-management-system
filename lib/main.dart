@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'dart:async';
-import 'dart:io';
 import 'screens/auth_screen.dart';
 import 'screens/main_screen.dart';
 import 'screens/theme_controller.dart';
@@ -105,11 +105,20 @@ class _AppEntryState extends State<_AppEntry> {
   }
 
   Future<void> _checkConnectivity() async {
+    // NOTE: this used to use dart:io's InternetAddress.lookup(), which
+    // only works on mobile/desktop. On Flutter Web, dart:io sockets don't
+    // exist at all, so that call always threw and _isOnline was forced to
+    // false forever — the app showed "No Internet Connection" in an
+    // infinite loop even with a perfectly good connection, because the
+    // check itself could never succeed on web. connectivity_plus works
+    // the same way on every platform (web included, via the browser's own
+    // online/offline signal), so this one check now works everywhere.
     try {
-      final result = await InternetAddress.lookup('google.com')
+      final results = await Connectivity()
+          .checkConnectivity()
           .timeout(const Duration(seconds: 3));
-      final online =
-          result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+      final online = results.isNotEmpty &&
+          !results.every((r) => r == ConnectivityResult.none);
       if (mounted) {
         setState(() {
           _isOnline = online;

@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'local_database.dart';
 
 class SyncService {
@@ -9,9 +11,19 @@ class SyncService {
 
   bool _isSyncing = false;
 
-  // Check internet
+  // Check internet. dart:io's InternetAddress.lookup() doesn't exist on
+  // Flutter Web, so it's only used on mobile/desktop; web uses
+  // connectivity_plus instead (same package main.dart's startup gate
+  // uses), which works on every platform including web.
   Future<bool> isOnline() async {
     try {
+      if (kIsWeb) {
+        final results = await Connectivity()
+            .checkConnectivity()
+            .timeout(const Duration(seconds: 3));
+        return results.isNotEmpty &&
+            !results.every((r) => r == ConnectivityResult.none);
+      }
       final result = await InternetAddress.lookup('google.com')
           .timeout(const Duration(seconds: 3));
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
