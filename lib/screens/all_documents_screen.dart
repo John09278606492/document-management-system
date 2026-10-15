@@ -57,6 +57,18 @@ class AllDocumentsScreen extends StatefulWidget {
   // destination lines up with this office's own identity string.
   final String? lockedDestination;
 
+  // The exact string an Admin taps to route a document back up to the
+  // DCO/Super Admin (the "vice versa" direction of Send to Office).
+  // Matched case-insensitively in _routeDocument below, and by every
+  // "Receive" view that needs to find documents sent to the DCO
+  // (dco_offices_screen.dart's Receive tile). Offices are already
+  // identified by their bare category code (see categoryNames/
+  // _routingSuggestions below); the DCO has no category of her own, so
+  // this constant plays the same role for her. Public (on the widget,
+  // not the state) so other screens can match against the same value
+  // without duplicating the literal.
+  static const String dcoDestination = 'DCO';
+
   // True when this is the currently-selected bottom nav tab. main_screen
   // keeps every tab mounted at once (IndexedStack, so switching tabs is
   // instant and each tab keeps its scroll position/filters) — which
@@ -452,6 +464,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
         TextEditingController(text: doc['current_destination'] ?? '');
     final noteController = TextEditingController();
     final suggestions = <String>{
+      AllDocumentsScreen.dcoDestination,
       ..._routingSuggestions,
       ...categoryNames.values,
     }.toList();
@@ -590,15 +603,158 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
         if (note.isNotEmpty) 'note': note,
         'routed_by': userId,
       });
-      await Supabase.instance.client
-          .from('documents')
-          .update({'current_destination': destination}).eq('id', doc['id']);
+      await Supabase.instance.client.from('documents').update({
+        'current_destination': destination,
+        // Reset on every (re-)route, so a document sent somewhere new
+        // is "pending" again even if an earlier destination had already
+        // opened it — see _markOpenedIfNeeded below.
+        'destination_opened_at': null,
+      }).eq('id', doc['id']);
       await ActivityLogger.log('Routed document to $destination',
           documentId: doc['id']?.toString());
+      await _notifyDestination(
+        destination: destination,
+        fileName: (doc['file_name'] ?? 'A document').toString(),
+      );
       fetchDocuments();
       _showSnack('Sent to $destination', Colors.green);
     } catch (e) {
       _showSnack('Error sending document: $e', Colors.red);
+    }
+  }
+
+  // Tells whoever is actually about to receive a just-routed document —
+  // every Admin in the destination office, or every Super Admin when
+  // the destination is the DCO herself (see _dcoDestination) — that
+  // something is waiting for them. A destination that matches neither
+  // (one of the two free-text suggestions like "Office of the Campus
+  // Director", or a typo) simply notifies no one, same as before this
+  // feature existed — Send to Office still works as a label either way.
+  Future<void> _notifyDestination({
+    required String destination,
+    required String fileName,
+  }) async {
+    try {
+      final supabase = Supabase.instance.client;
+      final message = 'A document was sent to $destination and is '
+          'pending review: "$fileName".';
+      debugPrint('[DocRouting] destination="$destination"');
+
+      if (destination.trim().toLowerCase() == AllDocumentsScreen.dcoDestination.toLowerCase()) {
+        final superAdmins = List<Map<String, dynamic>>.from(await supabase
+            .from('users')
+            .select('id')
+            .eq('role', 'super_admin'));
+        debugPrint('[DocRouting] matched DCO, super_admin count=${superAdmins.length}');
+        for (final u in superAdmins) {
+          try {
+            await supabase.from('notifications').insert({
+              'user_id': u['id'],
+              'type': 'document_sent',
+              'message': message,
+            });
+            debugPrint('[DocRouting] inserted notification for super_admin ${u['id']}');
+          } catch (e) {
+            debugPrint('[DocRouting] INSERT FAILED for super_admin ${u['id']}: $e');
+          }
+        }
+        return;
+      }
+
+      final cat = await supabase
+          .from('categories')
+          .select('id')
+          .ilike('name', destination)
+          .maybeSingle();
+      debugPrint('[DocRouting] category match for "$destination" -> ${cat?['id']}');
+      if (cat == null) {
+        debugPrint('[DocRouting] no category named "$destination" — no one notified');
+        return;
+      }
+      final admins = List<Map<String, dynamic>>.from(await supabase
+          .from('users')
+          .select('id')
+          .eq('role', 'admin')
+          .eq('category_id', cat['id']));
+      debugPrint('[DocRouting] admins in that category=${admins.length}');
+      for (final u in admins) {
+        try {
+          await supabase.from('notifications').insert({
+            'user_id': u['id'],
+            'type': 'document_sent',
+            'message': message,
+          });
+          debugPrint('[DocRouting] inserted notification for admin ${u['id']}');
+        } catch (e) {
+          debugPrint('[DocRouting] INSERT FAILED for admin ${u['id']}: $e');
+        }
+      }
+    } catch (e) {
+      // A failed notification should never stop the document from
+      // having been sent — Send to Office already succeeded above.
+      debugPrint('[DocRouting] _notifyDestination top-level error: $e');
+    }
+  }
+
+  // Marks a routed document as opened the first time its actual
+  // recipient views it from their Receive list, and tells whoever sent
+  // it ("routed_by" on the latest document_routes row) that it's no
+  // longer just sitting unopened. Only meaningful from a Receive view
+  // (widget.lockedDestination != null) — browsing a document from
+  // anywhere else (the sender re-opening their own sent file, the DCO's
+  // general office view) shouldn't fire a "recipient opened it" event.
+  Future<void> _markOpenedIfNeeded(Map doc) async {
+    if (widget.lockedDestination == null) {
+      debugPrint('[DocOpened] skipped — not a Receive view '
+          '(lockedDestination is null)');
+      return;
+    }
+    final dest = (doc['current_destination'] ?? '').toString().trim();
+    debugPrint('[DocOpened] doc=${doc['id']} dest="$dest" '
+        'already_opened_at=${doc['destination_opened_at']}');
+    if (dest.isEmpty || doc['destination_opened_at'] != null) {
+      debugPrint('[DocOpened] skipped — empty destination or already marked opened');
+      return;
+    }
+
+    try {
+      final supabase = Supabase.instance.client;
+      final now = DateTime.now().toIso8601String();
+      await supabase
+          .from('documents')
+          .update({'destination_opened_at': now}).eq('id', doc['id']);
+      doc['destination_opened_at'] = now; // avoid firing twice this session
+      debugPrint('[DocOpened] marked documents.destination_opened_at');
+
+      final lastRoute = await supabase
+          .from('document_routes')
+          .select('routed_by')
+          .eq('document_id', doc['id'])
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      debugPrint('[DocOpened] last document_routes row=$lastRoute');
+      final routedBy = lastRoute?['routed_by']?.toString();
+      if (routedBy == null) {
+        debugPrint('[DocOpened] no routed_by found — no one to notify');
+        return;
+      }
+      try {
+        await supabase.from('notifications').insert({
+          'user_id': routedBy,
+          'document_id': doc['id'],
+          'type': 'document_opened',
+          'message':
+              '"${doc['file_name'] ?? 'Your document'}" sent to $dest has '
+              'now been opened.',
+        });
+        debugPrint('[DocOpened] inserted document_opened notification for $routedBy');
+      } catch (e) {
+        debugPrint('[DocOpened] INSERT FAILED for $routedBy: $e');
+      }
+    } catch (e) {
+      // Never block opening the actual file over a read-receipt failing.
+      debugPrint('[DocOpened] top-level error: $e');
     }
   }
 
@@ -2309,6 +2465,7 @@ class _AllDocumentsScreenState extends State<AllDocumentsScreen> {
                                           final url = doc['file_url'];
                                           if (url != null && url.toString().isNotEmpty) {
                                             openFile(url);
+                                            _markOpenedIfNeeded(doc);
                                           } else {
                                             _showSnack('No file attached to this document', Colors.red);
                                           }

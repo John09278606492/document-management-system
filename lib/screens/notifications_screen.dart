@@ -79,6 +79,29 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } catch (_) {}
   }
 
+  // Visual language per notification type — retention alerts keep their
+  // original red/orange look; the Send to Office + Document Requests
+  // types each get their own icon/color so the inbox reads at a glance
+  // instead of every non-retention row looking identical.
+  (IconData, Color) _styleFor(String? type) {
+    switch (type) {
+      case 'overdue':
+        return (Icons.warning_rounded, const Color(0xFFC62828));
+      case 'expiring_soon':
+        return (Icons.access_time_rounded, const Color(0xFFE65100));
+      case 'document_sent':
+        return (Icons.move_to_inbox_rounded, const Color(0xFF1565C0));
+      case 'document_opened':
+        return (Icons.mark_email_read_rounded, const Color(0xFF1B7A3E));
+      case 'document_requested':
+        return (Icons.mark_email_unread_rounded, const Color(0xFF00897B));
+      case 'request_fulfilled':
+        return (Icons.check_circle_rounded, const Color(0xFF1B7A3E));
+      default:
+        return (Icons.notifications_rounded, const Color(0xFFE65100));
+    }
+  }
+
   String _timeAgo(String? createdAt) {
     final date = DateTime.tryParse(createdAt ?? '');
     if (date == null) return '';
@@ -188,11 +211,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             itemCount: notifications.length,
                             itemBuilder: (context, index) {
                               final n = notifications[index];
-                              final isOverdue = n['type'] == 'overdue';
                               final isUnread = n['is_read'] != true;
-                              final color = isOverdue
-                                  ? const Color(0xFFC62828)
-                                  : const Color(0xFFE65100);
+                              final (icon, color) = _styleFor(n['type']?.toString());
 
                               return GestureDetector(
                                 onTap: () => _markRead(n['id']),
@@ -219,9 +239,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                           borderRadius: BorderRadius.circular(10),
                                         ),
                                         child: Icon(
-                                          isOverdue
-                                              ? Icons.warning_rounded
-                                              : Icons.access_time_rounded,
+                                          icon,
                                           color: color,
                                           size: 18,
                                         ),

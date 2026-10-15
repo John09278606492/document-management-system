@@ -1,0 +1,10 @@
+{
+  "name": "bisu-document-management-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix desktop run dev",
+    "start": "npm --prefix desktop start",
+    "build": "npm --prefix desktop run build",
+    "test": "npm --prefix desktop test"
+  }
+}

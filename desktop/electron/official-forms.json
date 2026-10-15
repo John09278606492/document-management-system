@@ -1,0 +1,8831 @@
+{
+ "source": "BISU Doc Repository (sites.google.com/bisu.edu.ph/bisu-docs-repo)",
+ "captured": "2026-10-06",
+ "count": 652,
+ "forms": [
+  {
+   "code": "F-ADF-ADM-001",
+   "name": "Certificate of Appearance",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-002",
+   "name": "Office Memorandum",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-003",
+   "name": "Travel Order",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-004",
+   "name": "Designation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-005",
+   "name": "Loading/Deloading Scheme",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-006",
+   "name": "Reference Slip",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-008",
+   "name": "Minutes of Meeting",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-009",
+   "name": "Attendance Sheet for Food Provision",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-010",
+   "name": "Attendance Sheet",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-011",
+   "name": "Letter-Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-ADM-012",
+   "name": "Outgoing Communications",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "ADM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-AUD-003",
+   "name": "Internal Audit Engagement Plan",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "AUD",
+   "section": "AUD",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-AUD-005",
+   "name": "Internal Audit Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "AUD",
+   "section": "AUD",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-DCO-001",
+   "name": "Records Inventory and Appraisal",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-002",
+   "name": "Masterlist of External Documents",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-003",
+   "name": "Masterlist of Internal Documents",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-004",
+   "name": "Document Release Notice",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-005",
+   "name": "Document Review Request and Registration Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-006",
+   "name": "Document Review Request and Registration Log",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-007",
+   "name": "Documented Information Distribtion & Retrieval Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-008",
+   "name": "Masterlist of Obsolete Documents",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-009",
+   "name": "Masterlist of Retain Documented Information & Retention Period",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DCO-010",
+   "name": "Retain Documented Information Storage & Disposal Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DCO",
+   "section": "DCO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-001",
+   "name": "Fire Drill Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-002",
+   "name": "Earthquake Drill Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-003",
+   "name": "Drill Plan",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-004",
+   "name": "Landslide Emergency Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-005",
+   "name": "Medical Emergency Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-006",
+   "name": "Typhoon Emergency Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-DRM-007",
+   "name": "Aspect Hazard Register",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-DRM-008",
+   "name": "Bomb Threat Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-DRM-009",
+   "name": "Dengue Outbreak Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "DRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-FIN-001",
+   "name": "University Monthly Disburesement Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-FIN-002",
+   "name": "Computation for the Magna Carta for Public Health Worker (PHW)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-FIN-003",
+   "name": "Loyalty Awards and Incentives",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-FIN-004",
+   "name": "Daily Cash Count Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-FIN-005",
+   "name": "Daily Collection Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-FIN-006",
+   "name": "Program of Receipts and Expenditure (PRE)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-FIN-007",
+   "name": "Consolidated University Program of Receipts and Expenditures (PRE)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-FIN-008",
+   "name": "Programs, Activities, and Projects (PAPs) Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "FIN",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-GAD-001",
+   "name": "GAD Accomplishment Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GAD",
+   "section": "GAD",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GAD-002",
+   "name": "Project Implementation, Management, Monitorng and Evaluation Stage",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GAD",
+   "section": "GAD",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GAD-003",
+   "name": "GAD PAP Monitoring Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GAD",
+   "section": "GAD",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GAD-004",
+   "name": "GAD Utilization Report Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GAD",
+   "section": "GAD",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GAD-005",
+   "name": "GAD PAP Attribution Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GAD",
+   "section": "GAD",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-001",
+   "name": "List of Facilities",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-002",
+   "name": "Preventive Maintenance Plan",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-GES-003",
+   "name": "Preventive Maintenance Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-004",
+   "name": "(Motor Pool) Request for Use of Vehicle",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-005",
+   "name": "(Motor Pool) Driver's Trip Ticket",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-006",
+   "name": "(Motor Pool) Monthly Report of Official Travels",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-007",
+   "name": "Monthly Vehicle Maintenance Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-008",
+   "name": "Job Order",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-GES-009",
+   "name": "Equipment History Card",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-GES-010",
+   "name": "General Service Request Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-GES-011",
+   "name": "Work Order",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-GES-012",
+   "name": "Pre-Repair Inspection Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-GES-013",
+   "name": "Post-Repair Inspection Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "GES",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-002",
+   "name": "Call Slip",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-003",
+   "name": "Interviewer's Assessment for Potential",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-004",
+   "name": "HRMP/FSB Assessment of Physical Characteristics and Personality Traits",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-005",
+   "name": "Comparative Summary of Ranking Applicants",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-006",
+   "name": "Certificate of Training",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-008",
+   "name": "Annual HR Learning and Development Profile",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-010",
+   "name": "Inventory of Annual HR Learning and Development Profile",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-015",
+   "name": "Traning Activity Design",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-016",
+   "name": "Traning Activity Effectiveness Evaluation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-017",
+   "name": "Training Evaluation Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-023",
+   "name": "Accommodation Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-024",
+   "name": "Acknowledgement Receipt of Approved Appointment",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-025",
+   "name": "Certification of Accomplishment on Appointment Docs Review",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-026",
+   "name": "Checklist of Appointment Supporting Documents Received from the Campus",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-028",
+   "name": "Congratulatory Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-032",
+   "name": "Praise Nomination Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-033",
+   "name": "Matrix of Pre-Qualified Applicants",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-034",
+   "name": "Matrix of Disqualified Applicants",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-035",
+   "name": "Job Acknowledgement Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-037",
+   "name": "Application Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-040",
+   "name": "Essay Writing",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-041",
+   "name": "Matrix of Preliminary Assessment of Applicants",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-042",
+   "name": "Notice to Disqualified Applicant",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-050",
+   "name": "Accomplishment Report for Non-Teaching Employees",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-051",
+   "name": "Accomplishment Report for Faculty",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-052",
+   "name": "4-day Skeletal Workforce Schedules",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-053",
+   "name": "Work-from-Home Arrangement Schedules",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-054",
+   "name": "Background Check Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-055",
+   "name": "Human Resource Needs Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-056",
+   "name": "Evaluation Tool for Teaching Demonstration",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-057",
+   "name": "Notice to Pre-Qualified Applicants",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-058",
+   "name": "RSP Matrix of Activities",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-059",
+   "name": "Inidividual Development Plan (IDP)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-060",
+   "name": "Notice of Screening Results",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-061",
+   "name": "Customized Competency/Skills Demonstration Test",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-062",
+   "name": "Letter of Intent",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-063",
+   "name": "Re-entry Plan",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-064",
+   "name": "Checklist of Documentary Requirements for Scholarship Application",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-065",
+   "name": "Reinstatement Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-066",
+   "name": "Notification Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-067",
+   "name": "Study Leave Contract",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-068",
+   "name": "Agreement in Turning Over of Duties, Responsibilities, and Office-related Activities and Functions",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-069",
+   "name": "Personal Development Committee (PDC) Endorsement Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-070",
+   "name": "Personal Development Committee (PDC) Resolution Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-071",
+   "name": "Acknowledgement Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-072",
+   "name": "Scholarship Study Grants Timeline",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-073",
+   "name": "Certificate of No Unliquidated Cash Advance",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-074",
+   "name": "Certificate of No Pending Administrative Charges",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-075",
+   "name": "Certificate of Performance Rating",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-076",
+   "name": "Travel Request Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-077",
+   "name": "Post Activity Report Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-078",
+   "name": "Speaker/Trainer's Evaluation Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-079",
+   "name": "Justification Letter",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-081",
+   "name": "IPCR for Teaching Personnel",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-HRM-082",
+   "name": "IPCR for Non-Teaching Personnel",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-083",
+   "name": "Individual Peformance Management System Calendar",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-HRM-084",
+   "name": "Monitoring and Coaching Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "HRM",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-MIS-001",
+   "name": "Request Support Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "MIS",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-MIS-003",
+   "name": "ICT Equipment Repair Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "MIS",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-MIS-004",
+   "name": "ICT Maintenance Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "MIS",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-MIS-005",
+   "name": "Maintenance Schedule",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "MIS",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-001",
+   "name": "Request to Borrow BISU Facility",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-002",
+   "name": "Request to Rent BISU Facility",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-003",
+   "name": "Income Generating Project Profile",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-004",
+   "name": "Monthly IGP Accomplishment Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-005",
+   "name": "IGP Workbook (List of Income Generating Projects, Monthly Summary of IGP Progress)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-006",
+   "name": "Annual IGP Evaluation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-007",
+   "name": "IM's Printing Services Record",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-008",
+   "name": "IGP Remittance Slip",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-009",
+   "name": "IGP Payment Order",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-010",
+   "name": "Weekly Cash Sales",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-011",
+   "name": "List of Income Generating Projects",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-012",
+   "name": "Production & Business Services Gate Pass",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-013",
+   "name": "Stock Inventory Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-014",
+   "name": "Request Form for Printing Services",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-015",
+   "name": "Food Nutrition Services Chcecklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PBS-016",
+   "name": "HVAC Maintenance Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "PBS",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-001",
+   "name": "Construction Design Plan",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-002",
+   "name": "Construction Design Verification and Validation form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-003",
+   "name": "Construction Design Change Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-004",
+   "name": "Statement of Work Accomplish",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-005",
+   "name": "Concrete Pouring Permit",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-006",
+   "name": "Construction Safety Inspection Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-007",
+   "name": "Construction Punch List",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-008",
+   "name": "Construction Performance Target Monitoring Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-009",
+   "name": "Concrete Pouring Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-010",
+   "name": "Matrix of Applicable Legal Requirements",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-011",
+   "name": "Statement of Time Elapsed and Work Accomplished",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-012",
+   "name": "Detailed Unit Price Analysis (DUPA)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-013",
+   "name": "Certificate of Completion",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PDMO-014",
+   "name": "Program of Works",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "PDMO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PIO-001",
+   "name": "Website Info Request Form (WIRF)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PIO",
+   "section": "PIO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PIO-002",
+   "name": "Emcee Request Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PIO",
+   "section": "PIO",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-PRO-004",
+   "name": "BAC Order of Business",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-005",
+   "name": "BAC Notice of Meeting",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-006",
+   "name": "Market Survey",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-007",
+   "name": "Abstract of Bid as Read",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-008",
+   "name": "Abstract of Bid as Evaluated",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-009",
+   "name": "Approved Budget for the Contract",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-010",
+   "name": "BAC Attendance Sheet",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-011",
+   "name": "Bidding Checklist for Goods",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 5,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-013",
+   "name": "Certificate of Publication",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-015",
+   "name": "Notice to Proceed",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-017",
+   "name": "Notice of Award",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-018",
+   "name": "BAC Resolution",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-019",
+   "name": "Notice of Post-Qualification",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-020",
+   "name": "Post Qualification Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-021",
+   "name": "Notice of SCB/LCB/MAB/MEAB/HRB/SRB",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-022",
+   "name": "Bid Evaluation Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-023",
+   "name": "Notice of Eligibility",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-025",
+   "name": "Letters to Observers",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-026",
+   "name": "Procurement Timeline Schedule",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-027",
+   "name": "Request for Quotation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 5,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-028",
+   "name": "Invitation to Negotiate",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-038",
+   "name": "Supplemental Bid Bulletin",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-046",
+   "name": "Bidding Document Request Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-047",
+   "name": "Supplier/Contractor/Consultant Accreditation Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-048",
+   "name": "Supplier Evaluation Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-049",
+   "name": "Service Provider Evaluation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-050",
+   "name": "Framework Agreement Consideration",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-051",
+   "name": "Notice of BAC Recommendation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-052",
+   "name": "Abstract of Quotations",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-053",
+   "name": "List of Accredited Suppliers/Contractors/Consultants",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-054",
+   "name": "Mandatory Review Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-057",
+   "name": "Notice Informing Change of Rank",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-058",
+   "name": "Notice of Acceptance of Bidding Documents",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-059",
+   "name": "Notice of Ineligibility",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-060",
+   "name": "Notice of Post-Disqualification",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-062",
+   "name": "Response Letter to the Request for Reconsideration",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-063",
+   "name": "Site Inspection Certificate",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-064",
+   "name": "Request Letter to Conduct Post-Qualification",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-065",
+   "name": "TWG Detailed Bid Evaluation Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-067",
+   "name": "Notice of Disqualification",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-068",
+   "name": "Notice of Postponement",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-069",
+   "name": "Certification of PhilGeps Posting of Notice of Award",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-070",
+   "name": "Certification of PhilGEPS Posting of Purchase Order/Contract/Framework Agreement and Notice to Proceed/Framework Agreement Consideration",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-072",
+   "name": "Notice of Opening of the Second Bid Envelope (Financial)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-073",
+   "name": "Notice of Disapproval of Award Recommendation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-074",
+   "name": "Bidder's Post Qualification Evaluation Sheet",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-075",
+   "name": "Notice of Bidding Cancellation/Termination",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-076",
+   "name": "Bidding Checklist for Infrastructure",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PRO-077",
+   "name": "RFQ Acknowledgment Receipt",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-PRO-078",
+   "name": "Justification for Updating the PPMP and APP",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-PRO-079",
+   "name": "Minutes of the BAC Meeting",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-PRO-080",
+   "name": "Excerpts from the Minutes of the BAC Meeting",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-PRO-081",
+   "name": "Notice of Late Submission of Bid",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "PRO",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-PSF-001",
+   "name": "SWOT Stakeholder",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-002",
+   "name": "SWOT Analysis",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-003",
+   "name": "OPCR",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-004",
+   "name": "DPCR",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-006",
+   "name": "ROAAP",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-007",
+   "name": "Quarterly Physical Report of Operation",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 4,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-008",
+   "name": "Campus Consolidated Accomplishment Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-009",
+   "name": "5-Year Development Plan Year 1 - Year 5",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-PSF-010",
+   "name": "Action Plan",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "PSF",
+   "revision": 1,
+   "effective": null,
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-ADF-REC-001",
+   "name": "Records Registry Log Sheet (Incoming for Filing)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "REC",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-REC-002",
+   "name": "Records Registry Log Sheet (For Release/Outgoing)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "REC",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-REC-003",
+   "name": "Records Transfer Form (RTF)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "REC",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-REC-004",
+   "name": "Records Request Logsheet (Records Request Monitoring)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "REC",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-REC-005",
+   "name": "Records Request Form (RRF)",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "REC",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-REC-006",
+   "name": "Mail Receipt and Dispatch Logsheet",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "REC",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-SES-001",
+   "name": "Safety and Security Log Sheet",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-002",
+   "name": "Security Weekly Schedule",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-003",
+   "name": "Employee Pass Slip",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 3,
+   "effective": null,
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-ADF-SES-004",
+   "name": "Security Spot and Initial Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-005",
+   "name": "Safety and Security Incident Report Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-006",
+   "name": "Safety and Security Malayang Salaysay Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-007",
+   "name": "Safety and Security Hostage Situation Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-008",
+   "name": "Safety and Security Fire and Vehicular Accident Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-009",
+   "name": "Safety and Security Permit to Bring Materials/Equipment from One Campus to Another",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-010",
+   "name": "Security Logbook Items, Articles, Materials",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-011",
+   "name": "Robbery & Hold-up Form",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-012",
+   "name": "Daily Logbook",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SES-013",
+   "name": "Security Roving Plan Checklist",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "SES",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-ADF-SPM-005",
+   "name": "Pre-Repair Inspection Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "SPM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SPM-015",
+   "name": "Letter of Disposal",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "SPM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SPM-016",
+   "name": "Appraisal Report",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "SPM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-ADF-SPM-020",
+   "name": "Disposal Committee Resolution on Award",
+   "kind": "form",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "SPM",
+   "revision": 2,
+   "effective": null,
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-CSF-001",
+   "name": "Monthly Report Card",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "CSF",
+   "section": "CUSTOMER SATISFACTION FEEDBACK",
+   "revision": 3,
+   "effective": "2025-09-09",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-CSF-002",
+   "name": "Monthly Customer Satisfaction Summary Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "CSF",
+   "section": "CUSTOMER SATISFACTION FEEDBACK",
+   "revision": 3,
+   "effective": "2025-09-09",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-CSF-003",
+   "name": "Customer Satisfaction Feedback Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "CSF",
+   "section": "CUSTOMER SATISFACTION FEEDBACK",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-CSF-004",
+   "name": "Complaint Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "CSF",
+   "section": "CUSTOMER SATISFACTION FEEDBACK",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-002",
+   "name": "Non-Disclosure Agreement for IM Evaluation Process",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-003",
+   "name": "Intent to Extend Instructional Materials Development Duration",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-004",
+   "name": "Intent to Discontinue Development of Instructional Materials",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-005",
+   "name": "Print Instructional Materials Evaluation Criteria and Review Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-006",
+   "name": "Instructional Materials Development Application and Commitment Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-007",
+   "name": "Evaluation Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-009",
+   "name": "Compliance Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-010",
+   "name": "Certification for Classroom Utilization",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-012",
+   "name": "Approval Sheet",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-014",
+   "name": "Recommendation Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-015",
+   "name": "Non-Print Instructional Materials Evaluation Criteria and Review Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-017",
+   "name": "Certification of Percentage Contribution",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-018",
+   "name": "Review, Verification & Validation Meeting Minutes",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-020",
+   "name": "IMD Application and Commitment Form for IM Revision",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-021",
+   "name": "Consolidated Order Slip",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-022",
+   "name": "IMD Consolidation Matrix",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-023",
+   "name": "IMD Order Slip",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-024",
+   "name": "Matrix of IM QR Code",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-026",
+   "name": "Summary of Pilot Testing Evaluation Results",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-027",
+   "name": "IMD Monitoring Sheet",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-028",
+   "name": "IM Module Template",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-029",
+   "name": "IM Workbook Template",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-030",
+   "name": "IM Textbook Template",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-031",
+   "name": "IM Reference Template",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-032",
+   "name": "IM Monograph Template",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-033",
+   "name": "IM Laboratory Manual Template",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-IMD-034",
+   "name": "Title for Creative Work",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 0,
+   "effective": "2024-07-01",
+   "obsolete": []
+  },
+  {
+   "code": "F-AQA-IMD-035",
+   "name": "IMD Accomplishment Report",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "INSTRUCTIONAL MATERIAL DEVELOPMENT CENTER",
+   "revision": 0,
+   "effective": "2024-07-01",
+   "obsolete": []
+  },
+  {
+   "code": "F-AQA-INS-001",
+   "name": "Test Questionnaire",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-002",
+   "name": "Course Syllabus",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 3,
+   "effective": "2026-01-13",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-INS-003",
+   "name": "Learner's Acknowledgement Receipt",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-004",
+   "name": "Class Observation Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-006",
+   "name": "Faculty Load",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-007",
+   "name": "Faculty Submission Monitoring Log",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-008",
+   "name": "Class Schedule",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-009",
+   "name": "Curriculum Checklist",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 3,
+   "effective": "2026-06-10",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-INS-010",
+   "name": "Student Attendance Sheet",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-011",
+   "name": "Student Academic Advising Record",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-012",
+   "name": "Teaching Substitution Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 0,
+   "effective": "2026-03-18",
+   "obsolete": []
+  },
+  {
+   "code": "F-AQA-INS-013",
+   "name": "Readmission Slip",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-014",
+   "name": "General Internship Evaluation Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 3,
+   "effective": "2025-05-26",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-INS-015",
+   "name": "Entrepreneurship Evaluation Sheet",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-016",
+   "name": "HTE Feedback Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-017",
+   "name": "List of HTEs and Interns in the SIPP",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-018",
+   "name": "Interns Performance Log",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-019",
+   "name": "Accomplishment Report",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-020",
+   "name": "Intern Satisfaction Survey",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-021",
+   "name": "Teaching Internship Waiver",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-022",
+   "name": "Teaching Internship Clearance Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-023",
+   "name": "Rubrics for Teaching Internship Portfolio",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-024",
+   "name": "Certificate of Completion & Certificate of Recognition",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-AQA-INS-025",
+   "name": "Appointment of Research Committee/Examining Tribunal",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-026",
+   "name": "Approval of Proposed Thesis/Dissertation Titles (CADS form)",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-027",
+   "name": "Thesis/Dissertation on Concept Paper",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-029",
+   "name": "Summary of Rating (CADS form)",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-034",
+   "name": "Summary of Rating of Comprehensive Examination (CADS form)",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-035",
+   "name": "Summary of Ratings in Thesis and Defense (CADS form)",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-036",
+   "name": "Appointment of Thesis / Dissertation Adviser",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-037",
+   "name": "Internship / Teaching Internship Plan",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-038",
+   "name": "Faculty Reports Log",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-AQA-INS-039",
+   "name": "Academic Calendar",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-041",
+   "name": "Request of Subject/s for Comprehensive Examination",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-042",
+   "name": "Comprehensive Exam Answer Sheet",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-043",
+   "name": "Room Utilization",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-044",
+   "name": "Table of Specification",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-045",
+   "name": "Faculty Profile",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-INS-046",
+   "name": "Local Off-Campus Activities Approval",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 0,
+   "effective": "2025-05-26",
+   "obsolete": []
+  },
+  {
+   "code": "F-AQA-INS-047",
+   "name": "Curriculum Quality Audit",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 0,
+   "effective": "2026-01-13",
+   "obsolete": []
+  },
+  {
+   "code": "F-AQA-INS-048",
+   "name": "Curriculum Map",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "INSTRUCTION",
+   "revision": 0,
+   "effective": "2026-02-20",
+   "obsolete": []
+  },
+  {
+   "code": "F-AQA-IRL-001",
+   "name": "Personal History Statement",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "IRL",
+   "section": "INTERNATIONAL RELATIONS",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-LMS-001",
+   "name": "LMS Request Form",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "LMS",
+   "section": "LEARNING MANAGEMENT SYSTEM",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-001",
+   "name": "7S Evaluation programme",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-002",
+   "name": "7S Evaluator Performance Evaluation",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-003",
+   "name": "7S Quality Workplace Policy Standards Checklist",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 3,
+   "effective": "2025-09-12",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-004",
+   "name": "Evaluation of the Conduct of 7S Evaluation",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-005",
+   "name": "Evaluation Plan",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-006",
+   "name": "Summary of Evaluation Reports",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-007",
+   "name": "Management Review Minutes",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-008",
+   "name": "Control of Non-Conforming Output",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-009",
+   "name": "Red Tag Registry",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-010",
+   "name": "Red Tag",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-011",
+   "name": "7S-CHECKLIST-SCORECARD",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-012",
+   "name": "Audit Plan",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 3,
+   "effective": "2025-08-12",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-013",
+   "name": "Audit Program",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 3,
+   "effective": "2025-08-12",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-014",
+   "name": "Audit Checklist",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-015",
+   "name": "Audit Findings Report",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-016",
+   "name": "Correction and Corrective Action Request",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-017",
+   "name": "Opportunity for Improvement Report",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-018",
+   "name": "Evaluation of the Internal Quality Audit Process",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-019",
+   "name": "Internal Quality Auditor's Performance Evaluation",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-020",
+   "name": "Non Conformity/OFI Report Log Sheet",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 3,
+   "effective": "2025-11-28",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-021",
+   "name": "Cleaning Maintenance",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-AQA-QAS-022",
+   "name": "Request Slip",
+   "kind": "form",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "QUALITY ASSURANCE",
+   "revision": 0,
+   "effective": "2024-11-05",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-DMA-001",
+   "name": "Data Management Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "DMA",
+   "section": "DATA MANAGEMENT AND ANALYTICS",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-001",
+   "name": "Community Needs Survey - Main (6 campuses)",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 3,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-002",
+   "name": "Project Proposal",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 3,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-003",
+   "name": "Extension Activity Plan",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 3,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-004",
+   "name": "Extension Activity Evaluation Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 3,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-005",
+   "name": "Project Monitoring Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 3,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-006",
+   "name": "Impact Assessment Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-EXT-007",
+   "name": "Terminal Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "EXTENSION",
+   "revision": 3,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-FAB-001",
+   "name": "Service Request Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-02-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-002",
+   "name": "Billing Statement",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-02-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-003",
+   "name": "Client Information Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-02-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-004",
+   "name": "Billing Slip Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-02-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-005",
+   "name": "Machine Maintenance Card",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-06-16",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-006",
+   "name": "Supplies Inventory Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-06-16",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-007",
+   "name": "Machine Supplies Inventory Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-06-16",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-FAB-008",
+   "name": "Monthly Maintenance Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "FAB",
+   "section": "Fabrication Laboratory (FABLAB)",
+   "revision": 0,
+   "effective": "2026-06-16",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-ITS-001",
+   "name": "Certification of Contribution to Intellectual Property",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-ITS-002",
+   "name": "Patent Application Requirements",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": 3,
+   "effective": "2025-05-29",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-ITS-003",
+   "name": "ITSO Inquiry Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-ITS-004",
+   "name": "Utility Model Application Requirements",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": 0,
+   "effective": "2025-05-29",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-ITS-005",
+   "name": "Industrial Design Application Requirements",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": null,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-ITS-006",
+   "name": "Copyright Application Requirements",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": 0,
+   "effective": "2025-05-29",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-ITS-007",
+   "name": "Trademark Application Requirements",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "INNOVATION AND TECHNOLOGY SUPPORT",
+   "revision": 0,
+   "effective": "2025-05-29",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-PUB-001",
+   "name": "Peer Reviewer Evaluation Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "PUB",
+   "section": "PUBLICATION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-RES-001",
+   "name": "Institutionally Funded Research Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 3,
+   "effective": "2026-07-13",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-RIE-RES-002",
+   "name": "Research Endorsement Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 5,
+   "effective": "2026-07-13",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "code": "F-RIE-RES-003",
+   "name": "Research Compliance Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 2,
+   "effective": "2026-07-13",
+   "obsolete": [
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-RES-004",
+   "name": "R & D Paper Evaluation Form (Quantitative)",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 2,
+   "effective": "2026-07-13",
+   "obsolete": [
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-RES-005",
+   "name": "R & D Paper Evaluation Form (Qualitative)",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 2,
+   "effective": "2026-07-13",
+   "obsolete": [
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-RES-006",
+   "name": "Project Proposal Evaluation Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 2,
+   "effective": "2026-07-13",
+   "obsolete": [
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-RES-007",
+   "name": "Monitoring and Evaluation Form",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 2,
+   "effective": "2026-07-13",
+   "obsolete": [
+    1
+   ]
+  },
+  {
+   "code": "F-RIE-RES-008",
+   "name": "Progress Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 1,
+   "effective": "2026-07-13",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-RIE-RES-009",
+   "name": "Financial Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 0,
+   "effective": "2026-07-13",
+   "obsolete": []
+  },
+  {
+   "code": "F-RIE-RES-010",
+   "name": "Terminal Report",
+   "kind": "form",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "RESEARCH",
+   "revision": 0,
+   "effective": "2026-07-13",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ADS-001",
+   "name": "List of Qualified Applicants for Enrollment",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 3,
+   "effective": "2025-04-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-002",
+   "name": "Application Form for Admission",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 4,
+   "effective": "2025-12-16",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-004",
+   "name": "Letter of Intent for Re-Ranking",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 4,
+   "effective": "2025-12-16",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-005",
+   "name": "Certificate of No Scholarship",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-006",
+   "name": "Summary of Scholarships",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-007",
+   "name": "List of Scholars and Grantees",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-008",
+   "name": "Attendance sheet for claiming",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-009",
+   "name": "Scholarship Application Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-011",
+   "name": "Certification of Free Higher Education Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-013",
+   "name": "Applicant Rating Matrix",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 1,
+   "effective": "2025-12-16",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-014",
+   "name": "Programs for Reranking",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 0,
+   "effective": "2025-04-01",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ADS-017",
+   "name": "List of Qualified Applicants for Program Level Screening",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 1,
+   "effective": "2025-12-16",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-SAS-ADS-018",
+   "name": "Certificate of Scholarship",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "ADMISSION",
+   "revision": 0,
+   "effective": "2025-12-16",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-001",
+   "name": "ARO Logbook",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ALU-002",
+   "name": "BISU Alumni Relations Feedback Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ALU-003",
+   "name": "Alumni Membership Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-ALU-004",
+   "name": "Alumni Donations/Services Summary Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-005",
+   "name": "Alumni Donations/Services Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-006",
+   "name": "Acknowledgement Receipt of Alumni Donations/Services",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-007",
+   "name": "Job Announcement Request Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-05-04",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-008",
+   "name": "Alumni Data Request Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-05-04",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-009",
+   "name": "Alumni Commitment Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-05-04",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-010",
+   "name": "Alumni Activity Evaluation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-05-04",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-ALU-011",
+   "name": "Alumni Tracer Item/s Inclusion Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "ALUMNI RELATIONS",
+   "revision": 0,
+   "effective": "2026-05-04",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-CAO-001",
+   "name": "Student Performer Application Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "CULTURE AND ARTS",
+   "revision": 0,
+   "effective": "2025-12-01",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-CAO-002",
+   "name": "Oath of Membership and Commitment",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "CULTURE AND ARTS",
+   "revision": 0,
+   "effective": "2025-12-01",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-CAO-003",
+   "name": "Performer/Artist Data Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "CULTURE AND ARTS",
+   "revision": 0,
+   "effective": "2026-01-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-CAO-004",
+   "name": "Awards Tally Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "CULTURE AND ARTS",
+   "revision": 0,
+   "effective": "2026-01-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-CAO-005",
+   "name": "Evaluation Tool for Socio/Cultural Activity",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "CULTURE AND ARTS",
+   "revision": 0,
+   "effective": "2026-01-09",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-GDC-001",
+   "name": "Peer Facilitator Application Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-002",
+   "name": "Peer Facilitator Membership Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-003",
+   "name": "Entrance Test Result",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 3,
+   "effective": "2025-06-10",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-004",
+   "name": "Counseling Referral form-Internal",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-005",
+   "name": "Counseling Referral Form-External",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-006",
+   "name": "Call Slip - Guidance",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-007",
+   "name": "Counseling Notes",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-008",
+   "name": "Letter to Parents",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-009",
+   "name": "Individual Inventory Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-010",
+   "name": "Evaluation Form - Guidance and Counseling",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-011",
+   "name": "Guidance Needs Assessment Inventory",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-012",
+   "name": "Exit Interview - Guidance",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-GDC-015",
+   "name": "List of Entrant Applicant for Testing",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "GUIDANCE AND COUNSELING SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-001",
+   "name": "Student Housing Application Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 3,
+   "effective": "2026-03-24",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-002",
+   "name": "Boarder Feedback Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-003",
+   "name": "Boarding House Accreditation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 3,
+   "effective": "2026-03-24",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-004",
+   "name": "Boarders Data Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-005",
+   "name": "List of Accredited Boarding Houses",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-006",
+   "name": "Summary of Points Earned",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HRS-007",
+   "name": "Staff House Tenant Evaluation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "HOUSING AND RESIDENTIAL SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-001",
+   "name": "Daily Treatment Record",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-002",
+   "name": "Clinic Pass",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-003",
+   "name": "Clinic Consultation Record",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-004",
+   "name": "Dental Record",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-005",
+   "name": "Release Waiver for COVID 19",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-006",
+   "name": "Release Waiver Against Medical Advise",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-007",
+   "name": "Consent for Invasive Procedures",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-008",
+   "name": "Referral form-Clinic",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-009",
+   "name": "Lab Request",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-010",
+   "name": "Student Waiver for Hepatitis B",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-011",
+   "name": "Student Waiver for Ishihara Test",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-012",
+   "name": "Profile for Differently-Abled Individuals",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-013",
+   "name": "Pre-Employment Health Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-014",
+   "name": "Pre-Enrollment Health Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 3,
+   "effective": "2025-06-02",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-015",
+   "name": "Athlete/Performer Medical Data Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-016",
+   "name": "Advise for Isolation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-017",
+   "name": "Clinic Inventory Report",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 2,
+   "effective": "2025-01-31",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-HWS-018",
+   "name": "Certificate of Disposal for Expired Medicines and Supplies",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 0,
+   "effective": "2025-02-20",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-HWS-019",
+   "name": "Special Needs Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "HEALTH AND WELLNESS SERVICES",
+   "revision": 0,
+   "effective": "2025-06-02",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-LRC-001",
+   "name": "Book Fair Recommendation Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-002",
+   "name": "Query Log",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-003",
+   "name": "Periodical Log Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-004",
+   "name": "E-Library User's Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-005",
+   "name": "Library Survey",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-006",
+   "name": "Book Repair Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-007",
+   "name": "Library Referral Letter",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-008",
+   "name": "Book Card",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-009",
+   "name": "Date Due Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-010",
+   "name": "Daily Circulation Statistics",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-011",
+   "name": "Serial Record Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-012",
+   "name": "Library Users Attendance Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-013",
+   "name": "Library Media Center Schedule",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-014",
+   "name": "Library Media Center Request",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-015",
+   "name": "Daily Newspaper Record",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-016",
+   "name": "Borrower's Ledger",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-017",
+   "name": "Bindery Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-018",
+   "name": "Faculty and Staff Attendance Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-019",
+   "name": "Visitor's Log Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "F-SAS-LRC-020",
+   "name": "Request for Library Materials",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 0,
+   "effective": "2024-08-01",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-LRC-021",
+   "name": "Reminder Letter",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "LEARNING RESOURCE CENTER",
+   "revision": 0,
+   "effective": "2025-08-13",
+   "obsolete": []
+  },
+  {
+   "code": "F-SAS-REG-002",
+   "name": "Enrollment Form New Students",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-003",
+   "name": "Enrollment Form Old Students",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-004",
+   "name": "Permit to study",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-005",
+   "name": "Shiftee Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-006",
+   "name": "Course Accreditation",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-007",
+   "name": "Adding/Dropping Withdrawal Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-008",
+   "name": "Evaluation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-009",
+   "name": "Grading Sheet Manual",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-010",
+   "name": "Application For Graduation",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-011",
+   "name": "Checklist for Graduation",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-012",
+   "name": "Clearance for Non-Graduating Students",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-013",
+   "name": "Clearance for Graduating Students",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-014",
+   "name": "Clearance for College of Advanced Studies",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-015",
+   "name": "Official TOR",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-016",
+   "name": "Certificate of Good Moral Character",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-017",
+   "name": "Certificate of Transfer Credential",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-018",
+   "name": "Certification",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-019",
+   "name": "Certification Authentication and Verification",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-020",
+   "name": "Correction of Entry of Personal Data",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-021",
+   "name": "Clients Request Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-022",
+   "name": "Schedule of Enrolment",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-REG-023",
+   "name": "Promissory letter",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-REG-024",
+   "name": "Request for Form 137/A Official Transcript of Records",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "REGISTRATION SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SCA-001",
+   "name": "Evaluation Tool for Sports and Socio-Cultural Activity",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SCA",
+   "section": "SPORTS DEVELOPMENT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SCA-002",
+   "name": "Athlete/Performer Data Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SCA",
+   "section": "SPORTS DEVELOPMENT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SCA-003",
+   "name": "Awards Tally Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SCA",
+   "section": "SPORTS DEVELOPMENT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SCA-004",
+   "name": "Sports/Performance Arts Eligibility Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SCA",
+   "section": "SPORTS DEVELOPMENT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SCA-005",
+   "name": "Oath Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SCA",
+   "section": "SPORTS DEVELOPMENT",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-001",
+   "name": "Student Organization Accreditation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 3,
+   "effective": "2026-03-10",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-002",
+   "name": "Student Violation Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-003",
+   "name": "ID Request Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-02",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-005",
+   "name": "Lost & Found Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-007",
+   "name": "Entry Slip",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-008",
+   "name": "Student Affairs and Services Survey Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-009",
+   "name": "Request for Re-issuance of ID Card",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-010",
+   "name": "Student's Pledge and Waiver",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-011",
+   "name": "SDS Office Supplies Logbook",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-012",
+   "name": "SSG General Election Filling Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-013",
+   "name": "Magazine Distribution Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-014",
+   "name": "Parents'/Guardians' Consent Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 3,
+   "effective": "2026-03-10",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-015",
+   "name": "Student Activity Evaluation Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 3,
+   "effective": "2026-03-10",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-016",
+   "name": "Student Activity Registration Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-017",
+   "name": "Evaluation Student Organization for Accreditation",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-018",
+   "name": "Student Activity Monitoring Form",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-019",
+   "name": "Student Discipline Log Sheet",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "F-SAS-SDS-020",
+   "name": "List of Recommended Student Organization",
+   "kind": "form",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "STUDENTS DEVELOPMENT SERVICES",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "M-ADF-HRM-01",
+   "name": "BISU Learning and Development Manual",
+   "kind": "manual",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": null,
+   "revision": null,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "M-ADF-PSF-01",
+   "name": "Pollution Control and Environmental Stewardship Policy",
+   "kind": "manual",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": null,
+   "revision": 0,
+   "effective": "2025-05-09",
+   "obsolete": []
+  },
+  {
+   "code": "M-ADF-PSF-02",
+   "name": "Organizational Structure 2025",
+   "kind": "manual",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": null,
+   "revision": 0,
+   "effective": "2025-05-09",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "M-AQA-IMD-01",
+   "name": "IMDC Policy Manual",
+   "kind": "manual",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": null,
+   "revision": 1,
+   "effective": "2024-07-23",
+   "obsolete": []
+  },
+  {
+   "code": "M-AQA-INS-02",
+   "name": "Learning Continuity Plan",
+   "kind": "manual",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": null,
+   "revision": 0,
+   "effective": "2025-10-10",
+   "obsolete": []
+  },
+  {
+   "code": "M-AQA-QAS-02",
+   "name": "7s of Good Housekeeping Manual",
+   "kind": "manual",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": null,
+   "revision": 0,
+   "effective": "2018-01-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "M-QMS-INS-01",
+   "name": "School of Advanced Studies (SAdS) Manual",
+   "kind": "manual",
+   "cluster": "QMS",
+   "office": "INS",
+   "section": null,
+   "revision": 2,
+   "effective": "2025-09-23",
+   "obsolete": [
+    1
+   ]
+  },
+  {
+   "code": "M-QMS-QAS-01",
+   "name": "Quality Manual",
+   "kind": "manual",
+   "cluster": "QMS",
+   "office": "QAS",
+   "section": null,
+   "revision": 1,
+   "effective": "2023-11-11",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "M-QMS-QAS-02",
+   "name": "Research and Development Manual",
+   "kind": "manual",
+   "cluster": "QMS",
+   "office": "QAS",
+   "section": null,
+   "revision": 1,
+   "effective": "2025-05-09",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-ADM-01",
+   "name": "Issuance of Travel Order",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "Administrative Services",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-ADM-02",
+   "name": "External Communication",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "Administrative Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-ADM-03",
+   "name": "Internal Communication",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "Administrative Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-ADM-04",
+   "name": "Handling of Incoming and Outgoing Communications",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "ADM",
+   "section": "Administrative Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-DRM-01",
+   "name": "Emergency Preparedness and Response",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "Disaster Risk Reduction and Management",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-DRM-02",
+   "name": "Disaster Risk Reduction Management",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "DRM",
+   "section": "Disaster Risk Reduction and Management",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-FIN-01",
+   "name": "Collection Procedure",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "Finance Management",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-FIN-02",
+   "name": "Check Preparation and Disbursement Procedure",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "Finance Management",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-FIN-03",
+   "name": "Budgeting",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "Finance Management",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-FIN-04",
+   "name": "Bookkeeping",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "Finance Management",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-FIN-05",
+   "name": "Payroll Making",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "FIN",
+   "section": "Finance Management",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-GAD-01",
+   "name": "Gender and Development",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GAD",
+   "section": "Gender and Development",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-GES-01",
+   "name": "Preventive Maintenance",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "General Services",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-GES-02",
+   "name": "Equipment Repair",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "General Services",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-GES-03",
+   "name": "Calibration",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "General Services",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-GES-04",
+   "name": "Building Maintenance",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "General Services",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-GES-05",
+   "name": "Equipment Maintenance",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "General Services",
+   "revision": 0,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-GES-06",
+   "name": "Motor Pool",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "GES",
+   "section": "General Services",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-HRM-01",
+   "name": "Recruitment, Selection and Placement",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 4,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "SP-ADF-HRM-04",
+   "name": "Leave Administration",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-HRM-05",
+   "name": "Programs on Awards and Incentives",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-HRM-07",
+   "name": "Individual Performance Management System",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 2,
+   "effective": "2026-06-09",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-HRM-08",
+   "name": "Employee Orientation and On-Boarding of New Hires",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 0,
+   "effective": "2025-01-02",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-HRM-09",
+   "name": "Scholarship Grants Application (Local and International)",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 0,
+   "effective": "2025-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-HRM-10",
+   "name": "Conduct of Institutionally-Sponsored Trainings, Seminars, Conferences and other Related Activities",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 0,
+   "effective": "2025-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-HRM-11",
+   "name": "Attendance to Local/International External Training, Seminars, Symposia, Conferences, Conventions, and other related activities",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "HRM",
+   "section": "Human Resource Management",
+   "revision": 0,
+   "effective": "2025-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-LGL-01",
+   "name": "Procedure for the Investigation of Administrative Cases",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "LGL",
+   "section": "Planning and Strategic Foresight",
+   "revision": null,
+   "effective": null,
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-MIS-01",
+   "name": "Back-up and Data Recovery",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-MIS-02",
+   "name": "Incident Management",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-MIS-03",
+   "name": "MIS Hardware / Software Requests",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-MIS-04",
+   "name": "Network Administration and Maintenance",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-MIS-05",
+   "name": "Repair and Maintenance of ICT Equipment",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-MIS-06",
+   "name": "User Support",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-MIS-07",
+   "name": "Website and Portal Management",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "MIS",
+   "section": "Management Information System",
+   "revision": 0,
+   "effective": "2023-08-01",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-PBS-01",
+   "name": "Request to Rent BISU Facility",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "Production and Business Services",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-PBS-03",
+   "name": "IGE/IGP Proposition",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "Production and Business Services",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-PBS-04",
+   "name": "Printing Services",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "Production and Business Services",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-PBS-05",
+   "name": "Borrow Facilities",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PBS",
+   "section": "Production and Business Services",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-ADF-PDMO-01",
+   "name": "Project Development and Management Process",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PDMO",
+   "section": "Project Development and Management Unit",
+   "revision": 0,
+   "effective": "2026-03-10",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-PIO-01",
+   "name": "Managing Public Information Postings",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PIO",
+   "section": "Public Information",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PIO-03",
+   "name": "Process of Requesting Program Emcee",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PIO",
+   "section": "Public Information",
+   "revision": 0,
+   "effective": "2025-02-13",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-PLA-04",
+   "name": "Proposed Programs, Activities and Projects (PAPs)",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PLA",
+   "section": "Project Development and Management Unit",
+   "revision": 0,
+   "effective": "2023-11-20",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-PRO-01",
+   "name": "External Provider Accreditation",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-02",
+   "name": "Procurement through Direct Contracting",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-03",
+   "name": "Negotiated Procurement - Small Value",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-04",
+   "name": "Negotiated Procurement - After Two (2) Failed Biddings",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-05",
+   "name": "Procurement through Public Bidding for Goods and Services, and Infrastructure Projects",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-06",
+   "name": "Procurement through Alternative Mode (Shopping)",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-07",
+   "name": "External Provider Evaluation",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PRO-08",
+   "name": "Procurement Planning and Monitoring",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PRO",
+   "section": "Procurement",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PSF-01",
+   "name": "Quarterly Physical Report of Operation",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "Planning and Strategic Foresight",
+   "revision": 2,
+   "effective": "2025-06-16",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PSF-02",
+   "name": "Strategic Planning",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "Planning and Strategic Foresight",
+   "revision": 2,
+   "effective": "2025-06-16",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-PSF-03",
+   "name": "Preparation and Submission of Accomplishment Reports",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "PSF",
+   "section": "Planning and Strategic Foresight",
+   "revision": 0,
+   "effective": "2025-05-15",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-REC-01",
+   "name": "Registration and Filing of Inactive Records",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 3,
+   "effective": "2026-02-23",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-REC-02",
+   "name": "Request for Reproduction",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 3,
+   "effective": "2026-02-23",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-REC-03",
+   "name": "Inventory of Records",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 3,
+   "effective": "2026-02-23",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-REC-04",
+   "name": "Disposal of Valueless Records",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 3,
+   "effective": "2026-02-23",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-REC-05",
+   "name": "Classification of Records",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 0,
+   "effective": "2026-02-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-REC-06",
+   "name": "Transfer of Inactive Records from Offices/Unit to University/Campus Records Center",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 0,
+   "effective": "2026-02-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-REC-07",
+   "name": "Disposal of Damaged Records",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "REC",
+   "section": "Records Management",
+   "revision": 0,
+   "effective": "2026-02-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-ADF-SES-01",
+   "name": "Safety and Security",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "Security Management",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-SES-02",
+   "name": "Security Management",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SES",
+   "section": "Security Management",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-ADF-SPM-01",
+   "name": "Receipt, Inspection, Acceptance and Recording of Deliveries of Inventory and Equipment Items",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "Supply and Property Management",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-SPM-02",
+   "name": "Requisition and Issuance of Inventory and Equipment Items",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "Supply and Property Management",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-SPM-03",
+   "name": "Property Inventory Management",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "Supply and Property Management",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-SPM-04",
+   "name": "Disposal of Semi-Expendable Equipment",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "Supply and Property Management",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-ADF-SPM-05",
+   "name": "Disposal of Unserviceable Property, Plant and Equipment",
+   "kind": "procedure",
+   "cluster": "ADF",
+   "office": "SPM",
+   "section": "Supply and Property Management",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-AQA-CSF-01",
+   "name": "Customer Satisfaction Feedback Mechanism",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "CSF",
+   "section": "Customer Satisfaction Feedback",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-DCO-01",
+   "name": "Control of Documented Information",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "DCO",
+   "section": "Document Control",
+   "revision": 3,
+   "effective": "2026-09-22",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-AQA-IMD-01",
+   "name": "Submission of Application Form and Signing of IMD Contract",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "Instructional Material Development",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-IMD-02",
+   "name": "Instructional Material Review Phase",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "Instructional Material Development",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-IMD-03",
+   "name": "Revision of Instructional Material",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "Instructional Material Development",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-IMD-04",
+   "name": "Distribution of Instructional Material",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "Instructional Material Development",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-IMD-05",
+   "name": "Distribution of Soft Copy of the Approved Instructional Material",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "IMD",
+   "section": "Instructional Material Development",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-INS-01",
+   "name": "Preparation for the Semester",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "Instruction",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-INS-02",
+   "name": "Delivery of Instruction",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "Instruction",
+   "revision": 4,
+   "effective": "2026-03-19",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "SP-AQA-INS-03",
+   "name": "Development and Revision of Curriculum",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "Instruction",
+   "revision": 4,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "SP-AQA-INS-04",
+   "name": "Development or Revision of Syllabus",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "Instruction",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-INS-05",
+   "name": "Submission of Grades",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "INS",
+   "section": "Instruction",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-IRL-01",
+   "name": "International Affairs Service",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "IRL",
+   "section": "International Relations",
+   "revision": 1,
+   "effective": "2025-01-06",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-AQA-LMS-01",
+   "name": "LMS User Management",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "LMS",
+   "section": "Learning Management System",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-QAS-04",
+   "name": "Conduct of 7s Evaluation",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 3,
+   "effective": "2025-06-23",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-AQA-QAS-05",
+   "name": "Internal Quality Audit",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 2,
+   "effective": "2025-06-23",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-QAS-06",
+   "name": "Control of Non-Conformity and Corrective Action",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 2,
+   "effective": "2025-06-23",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-AQA-QAS-07",
+   "name": "Compliance to CHED-Mandated Requirements",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 0,
+   "effective": "2025-06-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-AQA-QAS-08",
+   "name": "Certification of the Quality Management System (QMS)",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 0,
+   "effective": "2025-06-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-AQA-QAS-09",
+   "name": "Program and Institutional Accreditations",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 0,
+   "effective": "2025-06-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-AQA-QAS-10",
+   "name": "Application for Institutional Awards, Certifications, Recognitions, and Rankings",
+   "kind": "procedure",
+   "cluster": "AQA",
+   "office": "QAS",
+   "section": "Quality Assurance",
+   "revision": 0,
+   "effective": "2025-06-23",
+   "obsolete": []
+  },
+  {
+   "code": "SP-RIE-DMA-01",
+   "name": "Data Management and Analytics",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "DMA",
+   "section": "Data Management and Analytics",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-RIE-EXT-03",
+   "name": "Conducting Extension Impact Assessment",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 2,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-EXT-04",
+   "name": "Renewal of Extension Partnership",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 2,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-EXT-05",
+   "name": "Implementing of Extension PPAs",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 2,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-EXT-06",
+   "name": "Research - Based Extension Program",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 2,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-EXT-07",
+   "name": "Community Needs - Based Extension Program",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 2,
+   "effective": "2025-01-02",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-EXT-08",
+   "name": "Program/Project Modification and/or PMT Reconstitution",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 0,
+   "effective": "2026-03-03",
+   "obsolete": []
+  },
+  {
+   "code": "SP-RIE-EXT-09",
+   "name": "Program/Project Implementation Extension",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 0,
+   "effective": "2026-03-03",
+   "obsolete": []
+  },
+  {
+   "code": "SP-RIE-EXT-10",
+   "name": "Program/Project Suspension and/or Termination",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "EXT",
+   "section": "Extension",
+   "revision": 0,
+   "effective": "2026-03-03",
+   "obsolete": []
+  },
+  {
+   "code": "SP-RIE-ITS-01",
+   "name": "Application of Intellectual Property",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "ITS",
+   "section": "Innovation and Technology Support",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-RES-01",
+   "name": "Facilitating Research & Development Colloquium",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "Research",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-RIE-RES-02",
+   "name": "Dissemination of Research Outputs",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "Research",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-RES-03",
+   "name": "Implementation of Externally Funded Research",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "Research",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-RIE-RES-04",
+   "name": "Institutionally Funded Research Implementation",
+   "kind": "procedure",
+   "cluster": "RIE",
+   "office": "RES",
+   "section": "Research",
+   "revision": 4,
+   "effective": "2025-04-03",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "code": "SP-SAS-ADS-01",
+   "name": "Admission Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "Admission",
+   "revision": 5,
+   "effective": "2025-12-16",
+   "obsolete": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "code": "SP-SAS-ADS-04",
+   "name": "Student Scholarship Application",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "Admission",
+   "revision": 3,
+   "effective": "2024-11-04",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-SAS-ADS-05",
+   "name": "Registration of Externally - Funded Scholarship Grant / Financial Subsidy",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "ADS",
+   "section": "Admission",
+   "revision": 3,
+   "effective": "2024-11-04",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-SAS-ALU-01",
+   "name": "Management of Alumni Membership",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "Alumni Relations",
+   "revision": 0,
+   "effective": "2023-11-17",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-ALU-02",
+   "name": "Acknowledgement of Alumni Donations and Services",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "ALU",
+   "section": "Alumni Relations",
+   "revision": 0,
+   "effective": "2026-03-24",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-SAS-CAO-01",
+   "name": "Development of Athlete/Artists",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "Culture and Arts",
+   "revision": 2,
+   "effective": "2025-06-27",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-CAO-02",
+   "name": "Selection of Talents/Artists",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "CAO",
+   "section": "Culture and Arts",
+   "revision": 2,
+   "effective": "2025-06-27",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-GDC-01",
+   "name": "Counseling Service",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "Guidance and Counseling",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-GDC-02",
+   "name": "Testing Service - Entrance Examination",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "Guidance and Counseling",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-GDC-03",
+   "name": "Testing Service - Continuing Psychological Test",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "Guidance and Counseling",
+   "revision": 1,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-SAS-GDC-04",
+   "name": "Exit Interview Service",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "Guidance and Counseling",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-GDC-05",
+   "name": "Job Placement",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "Guidance and Counseling",
+   "revision": 0,
+   "effective": "2026-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-GDC-06",
+   "name": "Career and Program Promotion",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "GDC",
+   "section": "Guidance and Counseling",
+   "revision": 0,
+   "effective": "2026-03-24",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-HRS-01",
+   "name": "Boarding House Accreditation Procedure",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "Housing and Residential Services",
+   "revision": 0,
+   "effective": "2023-08-01",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-HRS-02",
+   "name": "Dormitory Management Procedure",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "HRS",
+   "section": "Housing and Residential Services",
+   "revision": 0,
+   "effective": "2023-08-01",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-HWS-01",
+   "name": "Medical and Dental Consultation",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "Health and Wellness Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-HWS-02",
+   "name": "Online Medical Registration",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "Health and Wellness Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-HWS-03",
+   "name": "Physical Examination",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "Health and Wellness Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-HWS-04",
+   "name": "Conduct of Annual Physical Examination for Existing Employees",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "HWS",
+   "section": "Health and Wellness Services",
+   "revision": 0,
+   "effective": "2025-09-09",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-LRC-01",
+   "name": "Delivery of Circulation and Reference Services",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "Learning Resource Center",
+   "revision": 3,
+   "effective": "2025-09-15",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-SAS-LRC-02",
+   "name": "Library Collection Management",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "LRC",
+   "section": "Learning Resource Center",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-01",
+   "name": "Accreditation Validation of Courses Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-02",
+   "name": "Adding - Dropping - Withdrawal of Subjects Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-03",
+   "name": "Application of Graduation Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-04",
+   "name": "Approval of Enrollment Schedule",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 3,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-05",
+   "name": "Enrollment Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-06",
+   "name": "Request for Credential Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-07",
+   "name": "Request for Form 137 Official TOR Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-REG-08",
+   "name": "Student Records Evaluation Process",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "REG",
+   "section": "Registration Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-SCA-01",
+   "name": "Selection of Athletes and Talents Procedure",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SCA",
+   "section": "Sports Development",
+   "revision": 1,
+   "effective": "2023-09-18",
+   "obsolete": [
+    0
+   ]
+  },
+  {
+   "code": "SP-SAS-SDO-01",
+   "name": "Conduct of Sports Events",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDO",
+   "section": "Sports Development",
+   "revision": 0,
+   "effective": "2026-09-01",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-SDO-02",
+   "name": "Borrowing of Sports Equipment",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDO",
+   "section": "Sports Development",
+   "revision": 0,
+   "effective": "2026-09-01",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-SDO-03",
+   "name": "Selection of Athletes",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDO",
+   "section": "Sports Development",
+   "revision": 0,
+   "effective": "2026-09-01",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-SDS-01",
+   "name": "Student Organization Accreditation",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "Student Development Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-SDS-02",
+   "name": "Handling Student Violations",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "Student Development Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-SDS-03",
+   "name": "Student Organization Activities",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "Student Development Services",
+   "revision": 2,
+   "effective": "2024-07-01",
+   "obsolete": [
+    0,
+    1
+   ]
+  },
+  {
+   "code": "SP-SAS-SDS-04",
+   "name": "Services to Student with Special Needs",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "Student Development Services",
+   "revision": 0,
+   "effective": "2026-03-19",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-SDS-05",
+   "name": "Student Organization Membership Monitoring Certification",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "Student Development Services",
+   "revision": 0,
+   "effective": "2026-03-19",
+   "obsolete": []
+  },
+  {
+   "code": "SP-SAS-SDS-06",
+   "name": "Proposed Programs/Activities on Economic Enterprise Projects (EEPs)",
+   "kind": "procedure",
+   "cluster": "SAS",
+   "office": "SDS",
+   "section": "Student Development Services",
+   "revision": 0,
+   "effective": "2026-03-19",
+   "obsolete": []
+  }
+ ]
+}

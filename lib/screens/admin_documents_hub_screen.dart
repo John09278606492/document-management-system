@@ -183,7 +183,7 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
       MaterialPageRoute(
         builder: (_) => AllDocumentsScreen(
           lockedDestination: _categoryCode,
-          lockedCategoryName: 'Incoming — ${_categoryName ?? 'This Office'}',
+          lockedCategoryName: 'Receive — ${_categoryName ?? 'This Office'}',
           lockedCategoryColor: const Color(0xFFE65100),
         ),
       ),
@@ -402,7 +402,7 @@ class _AdminDocumentsHubScreenState extends State<AdminDocumentsHubScreen> {
                           _folderCard(
                             icon: Icons.move_to_inbox_rounded,
                             color: const Color(0xFFE65100),
-                            title: 'Incoming',
+                            title: 'Receive',
                             subtitle:
                                 'Sent to ${_categoryName ?? 'this office'} by the DCO',
                             docCount: _incomingCount,

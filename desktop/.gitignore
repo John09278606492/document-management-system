@@ -1,0 +1,10 @@
+node_modules/
+dist/
+output/
+*.log
+*.sqlite*
+release/
+docs/guide/raw/
+docs/guide/review/
+docs/guide/capture.log
+docs/guide/guide.html

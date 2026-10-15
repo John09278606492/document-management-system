@@ -1,0 +1,187 @@
+[
+  {
+    "name": "Project Development and Management",
+    "code": "PDMO",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Human Resource Management",
+    "code": "HRM",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Finance Management",
+    "code": "FIN",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Supply and Property Management",
+    "code": "SPM",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Procurement",
+    "code": "PRO",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Production and Business Services",
+    "code": "PBS",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Disaster Risk Reduction and Management",
+    "code": "DRM",
+    "cluster": "ADF"
+  },
+  {
+    "name": "General Services",
+    "code": "GES",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Document Control",
+    "code": "DCO",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Records Management",
+    "code": "REC",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Management Information System",
+    "code": "MIS",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Security and Safety",
+    "code": "SES",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Gender and Development",
+    "code": "GAD",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Administrative Services",
+    "code": "ADM",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Planning and Strategic Foresight",
+    "code": "PSF",
+    "cluster": "ADF"
+  },
+  {
+    "name": "Admission",
+    "code": "ADS",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Guidance and Counseling Services",
+    "code": "GDC",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Students Development Services",
+    "code": "SDS",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Registration Services",
+    "code": "REG",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Health and Wellness Services",
+    "code": "HWS",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Learning Resource Center",
+    "code": "LRC",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Alumni Relations",
+    "code": "ALU",
+    "cluster": "SAS"
+  },
+  {
+    "name": "Research",
+    "code": "RES",
+    "cluster": "RIE"
+  },
+  {
+    "name": "Extension",
+    "code": "EXT",
+    "cluster": "RIE"
+  },
+  {
+    "name": "Innovation and Technology Support",
+    "code": "ITS",
+    "cluster": "RIE"
+  },
+  {
+    "name": "Publication",
+    "code": "PUB",
+    "cluster": "RIE"
+  },
+  {
+    "name": "Data Management and Analytics",
+    "code": "DMA",
+    "cluster": "RIE"
+  },
+  {
+    "name": "Fabrication Laboratory (FABLAB)",
+    "code": "FAB",
+    "cluster": "RIE"
+  },
+  {
+    "name": "Instruction",
+    "code": "INS",
+    "cluster": "AQA"
+  },
+  {
+    "name": "Instructional Material Development Center",
+    "code": "IMD",
+    "cluster": "AQA"
+  },
+  {
+    "name": "Learning Management System",
+    "code": "LMS",
+    "cluster": "AQA"
+  },
+  {
+    "name": "Quality Assurance",
+    "code": "QAS",
+    "cluster": "AQA"
+  },
+  {
+    "name": "International Relations",
+    "code": "IRL",
+    "cluster": "AQA"
+  },
+  {
+    "name": "Customer Satisfaction Feedback",
+    "code": "CSF",
+    "cluster": "AQA"
+  },
+  {
+    "name": "College of Computing and Information Sciences",
+    "code": "CCIS",
+    "cluster": "AQA"
+  },
+  {
+    "name": "College of Technology and Allied Sciences",
+    "code": "CTAS",
+    "cluster": "AQA"
+  },
+  {
+    "name": "College of Criminal Justice",
+    "code": "CCJ",
+    "cluster": "AQA"
+  }
+]

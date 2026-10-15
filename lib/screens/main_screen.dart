@@ -20,6 +20,7 @@ import 'activity_logger.dart';
 import 'retention_notifier.dart';
 import 'notifications_screen.dart';
 import 'dco_offices_screen.dart';
+import 'document_requests_screen.dart';
 import 'manage_templates_screen.dart';
 import 'manage_document_codes_screen.dart';
 import 'letterhead_screen.dart';
@@ -127,8 +128,21 @@ class _MainScreenState extends State<MainScreen> {
   // admin/staff account she's granted it to), then loads the unread
   // count for the bell icon. See retention_notifier.dart.
   Future<void> _checkNotifications() async {
-    if (!_hasRetentionPermission) return;
-    await RetentionNotifier.checkAndCreateNotifications();
+    // Retention alerts themselves are still only ever generated for
+    // whoever actually has retention permission — unrelated to this
+    // check. But Send to Office / Document Requests notifications
+    // (document_sent, document_opened, document_requested,
+    // request_fulfilled) apply to every Admin and the Super Admin
+    // regardless of retention permission, so the unread badge below
+    // can't stay gated the same way the retention scan is.
+    if (_hasRetentionPermission) {
+      await RetentionNotifier.checkAndCreateNotifications();
+    }
+    if (!_hasRetentionPermission &&
+        userRole != 'admin' &&
+        userRole != 'super_admin') {
+      return;
+    }
     final count = await RetentionNotifier.unreadCount();
     if (mounted) setState(() => _unreadNotifications = count);
   }
@@ -644,7 +658,13 @@ class _MainScreenState extends State<MainScreen> {
         onPressed: _confirmExitApp,
       ),
       actions: [
-        if (_hasRetentionPermission)
+        // Admin and Super Admin always get the bell — Send to Office and
+        // Document Requests notifications apply to them regardless of
+        // retention permission. Staff/others keep the original
+        // retention-only gating.
+        if (_hasRetentionPermission ||
+            userRole == 'admin' ||
+            userRole == 'super_admin')
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -1153,6 +1173,12 @@ class _MainScreenState extends State<MainScreen> {
                     const Color(0xFF6A1B9A),
                     () => Navigator.push(context, MaterialPageRoute(
                         builder: (_) => const LetterheadScreen()))),
+                _moreMenuItem(Icons.mark_email_unread_rounded,
+                    'Document Requests',
+                    'Ask an office for a document, or see their requests',
+                    const Color(0xFF00897B),
+                    () => Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => const DocumentRequestsScreen()))),
               ]
               // Admin menu
               else if (userRole == 'admin') ...[
@@ -1161,6 +1187,12 @@ class _MainScreenState extends State<MainScreen> {
                     const Color(0xFF1B7A3E),
                     () => Navigator.push(context, MaterialPageRoute(
                         builder: (_) => const AdminStaffScreen()))),
+                _moreMenuItem(Icons.mark_email_unread_rounded,
+                    'Document Requests',
+                    'Ask the DCO for a document, or see their requests',
+                    const Color(0xFF00897B),
+                    () => Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => const DocumentRequestsScreen()))),
                 if (_hasRetentionPermission)
                   _moreMenuItem(Icons.notifications_active_rounded,
                       'Retention Alerts', 'Monitor document deadlines',

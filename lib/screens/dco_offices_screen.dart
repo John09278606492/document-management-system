@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'office_members_screen.dart';
 import 'department_logos.dart';
 import 'office_clusters.dart';
+import 'all_documents_screen.dart';
 
 /// The DCO's "Offices" hub — one clear, designated card per office
 /// instead of every office's documents stacked together in one long
@@ -57,6 +58,11 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
   Map<String, List<String>> _adminsByCategory = {};
   // categoryId -> how many documents currently belong to that office.
   Map<String, int> _docCountByCategory = {};
+  // Documents an Admin has sent up to the DCO herself via Send to
+  // Office (destination "DCO" — see all_documents_screen.dart's
+  // _dcoDestination), the "vice versa" direction of the Receive folder
+  // every office's Admin now has.
+  int _receiveCount = 0;
   // code -> row from Supabase's `code_clusters` table (code, name,
   // rule_label, category_id, logo_url), read purely to pick up each
   // cluster's display-name override and uploaded logo — same table and
@@ -87,8 +93,25 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
     }
   }
 
+  // How many documents have been sent up to the DCO (destination "DCO")
+  // and are waiting in her Receive view. Kept separate from the main
+  // Future.wait calls below and never allowed to throw, so a problem
+  // here can't block the rest of the Offices hub from loading.
+  Future<int> _fetchReceiveCount() async {
+    try {
+      final rows = await supabase
+          .from('documents')
+          .select('id')
+          .ilike('current_destination', AllDocumentsScreen.dcoDestination);
+      return List.from(rows).length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   Future<void> _load() async {
     setState(() => isLoading = true);
+    final receiveCount = await _fetchReceiveCount();
     try {
       final results = await Future.wait([
         supabase.from('categories').select().order('name'),
@@ -122,6 +145,7 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
         _categories = cats;
         _adminsByCategory = adminsByCat;
         _docCountByCategory = countByCat;
+        _receiveCount = receiveCount;
         _clusterRows = {
           for (final row in clusters)
             (row['code'] ?? '').toString().trim().toUpperCase(): row,
@@ -160,6 +184,7 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
           _categories = cats;
           _adminsByCategory = adminsByCat;
           _docCountByCategory = countByCat;
+          _receiveCount = receiveCount;
           isLoading = false;
         });
       } catch (_) {
@@ -188,6 +213,87 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
       total += _docCountByCategory[cat['id'] as String] ?? 0;
     }
     return total;
+  }
+
+  void _openReceive() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AllDocumentsScreen(
+          lockedDestination: AllDocumentsScreen.dcoDestination,
+          lockedCategoryName: 'Receive — Sent to the DCO',
+          lockedCategoryColor: Color(0xFFE65100),
+        ),
+      ),
+    );
+  }
+
+  // Same visual language as AdminDocumentsHubScreen's folder cards —
+  // deliberately orange so an Admin's Receive folder and the DCO's own
+  // Receive tile read as the same feature on both sides of Send to
+  // Office.
+  Widget _receiveTile() {
+    return GestureDetector(
+      onTap: _openReceive,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE65100).withValues(alpha: 0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE65100).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(Icons.move_to_inbox_rounded,
+                  color: Color(0xFFE65100), size: 24),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Receive',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: Color(0xFF1A1A1A))),
+                  const SizedBox(height: 2),
+                  Text('Documents offices have sent up to you',
+                      style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600)),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE65100).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text('$_receiveCount document(s)',
+                  style: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFE65100))),
+            ),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded, color: Colors.grey.shade400),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -291,6 +397,7 @@ class _DcoOfficesScreenState extends State<DcoOfficesScreen> {
                           return ListView(
                             padding: const EdgeInsets.all(16),
                             children: [
+                              _receiveTile(),
                               for (final code in sectionCodes)
                                 _buildClusterSection(code, groups[code] ?? []),
                             ],
